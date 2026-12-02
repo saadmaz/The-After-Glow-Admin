@@ -1,0 +1,147 @@
+rules_version = '2';
+
+// The After Glow — Firestore security rules.
+//
+// Principles:
+//  * Clients NEVER write business data. All writes go through Cloud Functions (Admin SDK bypasses rules),
+//    which check permissions, validate input and write audit logs.
+//  * Admin reads are gated by permission codes in custom claims (`perms`), set only by Cloud Functions.
+//  * The public storefront can read only published / active / approved documents.
+//  * Anything not matched below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.get('admin', false) == true
+        && request.auth.token.get('perms', null) is list;
+    }
+    function can(p) {
+      return isAdmin() && p in request.auth.token.perms;
+    }
+
+    // ── Catalogue ──────────────────────────────────────────────────────────
+    match /products/{id} {
+      allow read: if resource.data.status == 'published'
+        || can('catalog.read') || can('inventory.read');
+      allow write: if false;
+    }
+    match /categories/{id} {
+      allow read: if resource.data.status == 'active' || can('catalog.read');
+      allow write: if false;
+    }
+    match /collections/{id} {
+      allow read: if resource.data.status == 'published' || can('catalog.read');
+      allow write: if false;
+    }
+    match /giftBoxes/{id} {
+      allow read: if resource.data.active == true || can('catalog.read');
+      allow write: if false;
+    }
+    match /inventoryMovements/{id} {
+      allow read: if can('inventory.read');
+      allow write: if false;
+    }
+
+    // ── Commerce ───────────────────────────────────────────────────────────
+    match /orders/{id} {
+      // Customers may read their own orders once the storefront has customer accounts.
+      allow read: if can('orders.read')
+        || (signedIn() && resource.data.customerUid == request.auth.uid);
+      allow write: if false;
+
+      match /events/{eventId} {
+        allow read: if can('orders.read');
+        allow write: if false;
+      }
+      match /notes/{noteId} {
+        allow read: if can('orders.read');
+        allow write: if false;
+      }
+    }
+    match /customers/{id} {
+      allow read: if can('customers.read');
+      allow write: if false;
+    }
+
+    // ── Content ────────────────────────────────────────────────────────────
+    match /contentPublished/{key} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /contentDrafts/{key} {
+      allow read: if can('content.read');
+      allow write: if false;
+    }
+    match /contentVersions/{key}/versions/{version} {
+      allow read: if can('content.read');
+      allow write: if false;
+    }
+    match /banners/{id} {
+      allow read: if resource.data.status == 'active' || can('content.read');
+      allow write: if false;
+    }
+    match /journalArticles/{id} {
+      allow read: if resource.data.status == 'published' || can('content.read');
+      allow write: if false;
+    }
+
+    // ── Marketing ──────────────────────────────────────────────────────────
+    match /reviews/{id} {
+      allow read: if resource.data.status == 'approved' || can('reviews.read');
+      allow write: if false;
+
+      match /moderation/{entry} {
+        allow read: if can('reviews.read');
+        allow write: if false;
+      }
+    }
+    match /discounts/{code} {
+      allow read: if can('promotions.read');
+      allow write: if false;
+
+      match /redemptions/{customerId} {
+        allow read: if can('promotions.read');
+        allow write: if false;
+      }
+    }
+    match /promotionsPublic/{code} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /newsletterSubscribers/{id} {
+      allow read: if can('newsletter.read');
+      allow write: if false;
+    }
+
+    // ── Platform ───────────────────────────────────────────────────────────
+    match /media/{id} {
+      allow read: if can('media.read');
+      allow write: if false;
+    }
+    match /settings/public {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /settings/private {
+      // Order managers need the courier templates to export delivery sheets.
+      allow read: if can('settings.read') || can('orders.export');
+      allow write: if false;
+    }
+    match /stats/daily/days/{day} {
+      allow read: if can('dashboard.read');
+      allow write: if false;
+    }
+    match /adminUsers/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || can('team.manage');
+      allow write: if false;
+    }
+    match /adminAuditLogs/{id} {
+      allow read: if can('audit.read');
+      allow write: if false;
+    }
+  }
+}
