@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# Environment files: only the example and the emulator defaults (demo-* values) are committed.
+# .env.production / .env.<project> hold per-project config; keep them out of the repo.
+.env
+.env.*
+!.env.example
+!.env.development
+
+# Credentials: never commit service-account keys (default download name is <project>-firebase-adminsdk-<id>.json)
+service-account*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.key
+
+# Firebase CLI and emulators
+.firebase
+.emulator-data
+firebase-export-*
+*.log
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+pubsub-debug.log*
+
+# Editors and OS
+.idea
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

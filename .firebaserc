@@ -1,0 +1,6 @@
+{
+  "projects": { "default": "demo-afterglow" },
+  "targets": {
+    "demo-afterglow": { "hosting": { "admin": ["demo-afterglow"] } }
+  }
+}

@@ -1,0 +1,7 @@
+node_modules
+# Build output only (NOT src/lib, which is source code)
+/lib
+# Per-project function config (holds RATE_LIMIT_SALT). Copy .env.example to .env.<project-id>.
+.env
+.env.*
+!.env.example

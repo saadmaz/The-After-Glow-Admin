@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// The After Glow — Storage security rules.
+//  * Site assets live in fixed top-level folders and are publicly readable (they appear on the storefront).
+//  * Only admins with `media.write` may upload: images ≤ 10 MB or videos ≤ 50 MB, never overwriting a file.
+//  * Deletion only happens through the `media.delete` Cloud Function, after it checks nothing still uses the file.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function can(p) {
+      return request.auth != null
+        && request.auth.token.get('admin', false) == true
+        && request.auth.token.get('perms', null) is list
+        && p in request.auth.token.perms;
+    }
+    function assetFolder(folder) {
+      return folder in ['products', 'categories', 'collections', 'homepage', 'campaigns',
+                        'journal', 'brand', 'gift-boxes', 'reviews'];
+    }
+    function validImage() {
+      return request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif|gif)');
+    }
+    function validVideo() {
+      return request.resource.size <= 50 * 1024 * 1024
+        && request.resource.contentType.matches('video/(mp4|webm)');
+    }
+
+    match /{folder}/{rest=**} {
+      allow read: if assetFolder(folder);
+      // `resource == null`: uploads may never replace an existing file.
+      allow create: if assetFolder(folder) && resource == null && can('media.write') && (validImage() || validVideo());
+      allow update, delete: if false;
+    }
+  }
+}
