@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
-import { homepageContent, HOME_SECTION_TYPES, type HeroSlide, type HomeSection, type HomepageContent } from "@shared/schemas";
+import { homepageContent, HOME_SECTION_TYPES, VIRTUAL_COLLECTION_IDS, type HeroSlide, type HomeSection, type HomepageContent } from "@shared/schemas";
 import { formatLKR } from "@shared/text";
 import { effectivePrice } from "@shared/pricing";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import { ContentActions, CtaField, IssuesBanner, PreviewFrame, issuesOf, moveIte
 export const SECTION_LABELS: Record<(typeof HOME_SECTION_TYPES)[number], string> = {
   categories: "Shop by Category",
   bestsellers: "Bestsellers",
-  skincare_editorial: "Skincare Editorial",
+  skincare_editorial: "Skincare (filterable grid)",
   fragrance_campaign: "Fragrance Campaign",
   brand_story: "Brand Story",
   reviews: "Customer Reviews",
@@ -31,12 +31,28 @@ export const SECTION_LABELS: Record<(typeof HOME_SECTION_TYPES)[number], string>
 
 const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
   categories: "Shows active top-level categories in their display order.",
-  bestsellers: "Pick products to feature, or leave empty to show products marked Bestseller.",
+  bestsellers:
+    "A ranked rail. Leave Products empty to show products marked Bestseller, ordered by their best-seller rank. Products picked here are shown in the order picked instead, and ranks are ignored.",
+  skincare_editorial:
+    "Renders as the filterable skincare grid (skin type and concern chips). Leave Products empty to show every skincare product.",
   reviews: "Shows approved customer reviews only.",
   journal: "Shows the latest published journal articles.",
   newsletter: "Sign-up form. Subscribers must opt in; nobody is added automatically.",
-  collection: "Shows products from the chosen collection.",
+  collection: "Shows products from the chosen collection. The automatic ones are filled from product flags.",
 };
+
+/** The storefront only renders a section image for these types. */
+const IMAGE_TYPES: HomeSection["type"][] = ["fragrance_campaign", "brand_story", "custom"];
+/** Title for a newly added section, where it differs from the type's label. */
+const NEW_SECTION_TITLE: Partial<Record<HomeSection["type"], string>> = { custom: "", skincare_editorial: "Skincare", bestsellers: "Best sellers" };
+
+/** Collections the storefront fills from product flags, without a collection document. */
+const VIRTUAL_COLLECTION_LABELS: Record<(typeof VIRTUAL_COLLECTION_IDS)[number], string> = {
+  new: "New arrivals (automatic)",
+  bestsellers: "Best sellers (automatic)",
+  offers: "Offers (automatic)",
+};
+const isVirtualCollection = (id: string | null) => id != null && (VIRTUAL_COLLECTION_IDS as readonly string[]).includes(id);
 
 function section(type: HomeSection["type"], heading: string, text = "", eyebrow = ""): HomeSection {
   return { id: newId(type.slice(0, 4)), type, enabled: true, eyebrow, heading, text, productIds: [], collectionId: null, image: null, cta: null };
@@ -46,25 +62,28 @@ export function newSlide(): HeroSlide {
   return { id: newId("hero"), heading: "", text: "", desktopImage: null, mobileImage: null, primaryCta: { label: "Shop now", href: "/shop" }, secondaryCta: null, background: "light-gradient", enabled: true };
 }
 
-/** Starting point mirroring the sections in the brief and the current storefront copy. */
+/**
+ * The first draft: the storefront's own default (DEFAULT_HOMEPAGE in ../website/src/lib/content.ts), which it
+ * shows until a homepage is published. Keep the two in step. The hero button's #new anchor exists only while
+ * the "Just landed" collection section is on the page.
+ */
 export function defaultHomepage(): HomepageContent {
   return {
     hero: [
       {
         ...newSlide(),
-        heading: "Discover Your After Glow.",
-        text: "Thoughtfully selected beauty essentials, skincare and fragrances to make every moment feel a little more special.",
+        heading: "Glow from everywhere.",
+        text: "Skincare, makeup and perfume from Korea, Japan and France. Checked for authenticity, delivered to you.",
+        primaryCta: { label: "Shop new arrivals", href: "#new" },
+        secondaryCta: null,
+        background: "light-gradient",
       },
     ],
     sections: [
-      section("categories", "Shop by Category"),
-      section("bestsellers", "Bestsellers"),
-      section("skincare_editorial", "Skincare Editorial"),
-      section("fragrance_campaign", "The Fragrance Edit"),
-      section("brand_story", "Our Story"),
-      section("reviews", "What Our Customers Say"),
-      section("journal", "From the Journal"),
-      section("newsletter", "A Little Glow in Your Inbox.", "Be the first to discover new arrivals, beauty inspiration and exclusive offers."),
+      section("categories", "Shop by category", "", "find your ritual"),
+      section("bestsellers", "Best sellers", "", "everyone is talking about"),
+      { ...section("collection", "Just landed", "", "fresh off the plane"), collectionId: "new" },
+      section("skincare_editorial", "Skincare", "Filter by skin type or concern, or browse everything.", "made for your skin"),
     ],
   };
 }
@@ -128,7 +147,7 @@ function SectionCard({ s, i, count, onChange, onMove, onRemove }: { s: HomeSecti
   const [open, setOpen] = useState(false);
   const collections = useCollections();
   const showProducts = ["bestsellers", "skincare_editorial", "fragrance_campaign", "custom"].includes(s.type);
-  const showImage = ["skincare_editorial", "fragrance_campaign", "brand_story", "custom", "collection", "newsletter"].includes(s.type);
+  const showImage = IMAGE_TYPES.includes(s.type);
   return (
     <li className="rounded-md border bg-card">
       <div className="flex items-center gap-2 px-3 py-2">
@@ -148,18 +167,23 @@ function SectionCard({ s, i, count, onChange, onMove, onRemove }: { s: HomeSecti
         <div className="space-y-4 border-t p-4">
           {SECTION_HELP[s.type] && <p className="text-xs text-muted-foreground">{SECTION_HELP[s.type]}</p>}
           <FormGrid>
-            <TextField label="Eyebrow" value={s.eyebrow} maxLength={60} onChange={(v) => onChange({ eyebrow: v })} placeholder="Small label above the heading" />
-            <TextField label="Heading" value={s.heading} maxLength={120} onChange={(v) => onChange({ heading: v })} />
+            <TextField label="Script line (above the title)" value={s.eyebrow} maxLength={60} onChange={(v) => onChange({ eyebrow: v })} placeholder="e.g. made for your skin" hint="Shown in handwritten script." />
+            <TextField label="Title" value={s.heading} maxLength={120} onChange={(v) => onChange({ heading: v })} />
           </FormGrid>
-          <TextField label="Supporting text" value={s.text} maxLength={600} multiline rows={3} onChange={(v) => onChange({ text: v })} />
+          <TextField label="Subline" value={s.text} maxLength={600} multiline rows={3} onChange={(v) => onChange({ text: v })} hint="A short muted line under the title." />
           {s.type === "collection" && (
             <SelectField
               label="Collection"
               value={s.collectionId ?? ""}
               onChange={(v) => onChange({ collectionId: v })}
               placeholder={collections.isLoading ? "Loading…" : "Choose a collection"}
-              options={(collections.data ?? []).map((c) => ({ value: c.id, label: `${c.name}${c.status !== "published" ? ` (${c.status})` : ""}` }))}
-              hint="Only published collections show on the storefront."
+              options={[
+                ...VIRTUAL_COLLECTION_IDS.map((id) => ({ value: id, label: VIRTUAL_COLLECTION_LABELS[id] })),
+                ...(collections.data ?? [])
+                  .filter((c) => !isVirtualCollection(c.id))
+                  .map((c) => ({ value: c.id, label: `${c.name}${c.status !== "published" ? ` (${c.status})` : ""}` })),
+              ]}
+              hint="Automatic collections follow product flags. Other collections show only when published."
             />
           )}
           {showProducts && <ProductPicker label="Products" value={s.productIds} onChange={(ids) => onChange({ productIds: ids })} max={12} hint="Only published products appear on the storefront." />}
@@ -187,7 +211,7 @@ function SectionsEditor({ sections, onChange }: { sections: HomeSection[]; onCha
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {addable.map((t) => (
-              <DropdownMenuItem key={t} onClick={() => onChange([...sections, section(t, t === "custom" ? "" : SECTION_LABELS[t])])}>{SECTION_LABELS[t]}</DropdownMenuItem>
+              <DropdownMenuItem key={t} onClick={() => onChange([...sections, section(t, NEW_SECTION_TITLE[t] ?? SECTION_LABELS[t])])}>{SECTION_LABELS[t]}</DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -243,14 +267,14 @@ function HomepagePreview({ data, open, onOpenChange }: { data: HomepageContent; 
             <p className="p-6 text-sm text-muted-foreground">No enabled hero slide.</p>
           )}
           {data.sections.filter((s) => s.enabled).map((s) => {
-            const items = s.type === "collection" ? (collections.data?.find((c) => c.id === s.collectionId)?.productIds ?? []) : s.productIds;
+            const items = s.type === "collection" ? (isVirtualCollection(s.collectionId) ? [] : (collections.data?.find((c) => c.id === s.collectionId)?.productIds ?? [])) : s.productIds;
             return (
               <section key={s.id} className="border-t px-10 py-10">
                 {s.eyebrow && <p className="eyebrow text-primary">{s.eyebrow}</p>}
                 <h3 className="mt-1 font-serif text-3xl">{s.heading || SECTION_LABELS[s.type]}</h3>
                 {s.text && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{s.text}</p>}
                 <div className="mt-5 flex gap-6">
-                  {s.image && <img src={s.image.url} alt={s.image.alt} className="h-48 w-72 object-cover" />}
+                  {s.image && IMAGE_TYPES.includes(s.type) && <img src={s.image.url} alt={s.image.alt} className="h-48 w-72 object-cover" />}
                   {items.length > 0 ? (
                     <div className="grid flex-1 grid-cols-4 gap-3">
                       {items.slice(0, 8).map((id) => {
@@ -265,7 +289,7 @@ function HomepagePreview({ data, open, onOpenChange }: { data: HomepageContent; 
                       })}
                     </div>
                   ) : (
-                    !s.image && <p className="text-xs italic text-muted-foreground">[{SECTION_LABELS[s.type]} — content filled automatically on the storefront]</p>
+                    !(s.image && IMAGE_TYPES.includes(s.type)) && <p className="text-xs italic text-muted-foreground">[{SECTION_LABELS[s.type]} — content filled automatically on the storefront]</p>
                   )}
                 </div>
                 {s.cta && <span className="mt-5 inline-block border-b border-primary text-xs tracking-[0.18em] text-primary">{s.cta.label.toUpperCase()}</span>}

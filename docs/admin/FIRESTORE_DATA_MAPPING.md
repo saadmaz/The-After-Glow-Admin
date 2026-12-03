@@ -40,6 +40,7 @@ Conventions:
 | `product_relationships` (`complete_routine`, `pairs_with`, `frequently_bought_together`, `similar`) | `related.{completeRoutine, pairsWith, frequentlyBoughtTogether, similar}` | Ordered by `position`, up to 8 each |
 | `created_at` | `createdAt`, `publishedAt` | |
 | — | `status = "published"` | |
+| — | `origin = ""`, `authenticity = { boughtFrom: "", batch: "", expiry: "" }`, `bestsellerRank = null` | Not in the legacy database. Staff fill them in the product form |
 
 ### `store_settings` → `settings/public`
 
@@ -109,6 +110,11 @@ Legend: **R** = who may read via rules. All writes come from Cloud Functions; cl
   images: { path, url, alt }[] (≤12, index 0 = main), video: { path, url } | null,
   status: "draft" | "published" | "archived",
   flags: { featured, bestseller, newArrival },
+  origin: string,                       // ≤60, country imported from, e.g. "Korea"; "" = not set
+  authenticity: { boughtFrom: string (≤120), batch: string (≤60),
+                  expiry: "" | "MM / YYYY" },   // per product, not per variant; "" = not set
+  bestsellerRank: number | null,        // 1–999, best-sellers rail order (lower first, unranked last);
+                                        // always null unless flags.bestseller
   skincare: { skinTypes[], skinConcerns[], keyIngredients[], ingredients, texture,
               usageFrequency, timeOfDay: ("am"|"pm")[], size } | null,
   fragrance: { family, topNotes[], heartNotes[], baseNotes[], scentProfile,
@@ -125,6 +131,11 @@ Legend: **R** = who may read via rules. All writes come from Cloud Functions; cl
 ```
 
 * When `hasVariants` is set, `inventory.stock` is the **sum** of variant stock, maintained server-side.
+* `origin`, `authenticity` and `bestsellerRank` are optional: products saved before they existed don't have them,
+  and `productInput` defaults them (`""`, empty strings, `null`). The storefront treats a missing field, `""` or
+  whitespace as not set and shows a placeholder. It prints the rail position (#1, #2…), not the stored rank, so
+  gaps and ties are fine (ties sort newest first). A Bestsellers section with hand-picked products ignores ranks.
+  `origin` is searchable as a word and `authenticity.batch` as an exact token.
 * Variants live in the product doc (at most 20), so the storefront fetches one document per product page.
 * Stock is never set from the product form after creation. It only changes through `inventory.adjust`, orders,
   cancellations and returns, and each change writes an `inventoryMovements` entry.
@@ -136,6 +147,10 @@ Legend: **R** = who may read via rules. All writes come from Cloud Functions; cl
 ### `collections/{slug}` — R: public if `status=="published"`
 
 `{ name, slug, description, banner|null, productIds: string[] (≤200, ordered), displayOrder, featured, status: "draft"|"scheduled"|"published"|"archived", publishAt|null, unpublishAt|null, ... }`
+
+The ids `new`, `bestsellers` and `offers` (`VIRTUAL_COLLECTION_IDS`) are reserved: the storefront fills them from
+product flags without reading a collection document, so a new collection can't use them. A homepage `collection`
+section may point at them.
 
 ### `orders/{orderId}` — R: `orders.read`; signed-in customers may read their own (`customerUid == auth.uid`)
 
@@ -205,7 +220,10 @@ Keys: `homepage`, `navigation`, `page_our-story`, `page_about`, `page_contact`, 
 `page_returns`, `page_privacy`, `page_terms`.
 
 * `homepage`: `{ hero: HeroSlide[] (≤5), sections: HomeSection[] (≤15) }`. See `heroSlide` and `homeSection` in
-  `shared/schemas.ts`.
+  `shared/schemas.ts`. On the storefront a section's `eyebrow` is a handwritten script line above the title,
+  `heading` is the title and `text` a muted subline. `image` is rendered only for `fragrance_campaign`,
+  `brand_story` and `custom`. `skincare_editorial` renders as the filterable skincare grid. The editor's first
+  draft (`defaultHomepage()`) matches the storefront's `DEFAULT_HOMEPAGE`, shown until a homepage is published.
 * `navigation`: `{ items: NavItem[] (≤60) }`, each `{ id, label, href, parentId|null, order, active, megaMenu }`.
   `href` must be a site-relative path, `#…`, `https:`, `mailto:` or `tel:`. `javascript:`, `data:` and similar
   schemes are rejected.

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Archive, Eye, Plus, Rocket, Save, Trash2, Undo2 } from "lucide-react";
-import { productInput, PRODUCT_TYPES, type ProductInput } from "@shared/schemas";
+import { emptyAuthenticity, productInput, PRODUCT_TYPES, type ProductInput } from "@shared/schemas";
 import { effectivePrice } from "@shared/pricing";
-import { formatLKR, slugify } from "@shared/text";
+import { formatLKR, normalizeExpiry, slugify } from "@shared/text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -23,7 +23,9 @@ import type { ProductDoc } from "@/lib/types";
 
 const TYPE_LABELS: Record<(typeof PRODUCT_TYPES)[number], string> = { skincare: "Skincare", fragrance: "Fragrance", body: "Body care", gift: "Gift set", other: "Other" };
 const SKIN_TYPES = ["Dry", "Oily", "Combination", "Normal", "Sensitive", "All skin types"];
-const SKIN_CONCERNS = ["Dryness", "Dull-looking skin", "Uneven tone", "Oily skin", "Sensitive skin", "Fine lines", "Breakouts", "Daily essentials"];
+// Includes the storefront's skincare filter chips (Acne, Dullness, Dehydration, Redness, Sun protection).
+const SKIN_CONCERNS = ["Acne", "Dullness", "Dehydration", "Redness", "Sun protection", "Dryness", "Dull-looking skin", "Uneven tone", "Oily skin", "Sensitive skin", "Fine lines", "Breakouts", "Daily essentials"];
+const ORIGINS = ["Korea", "Japan", "France", "USA", "UK"];
 const OCCASIONS = ["Everyday", "Evening", "Office", "Special occasions", "Summer", "Winter"];
 const CONCENTRATIONS = [
   { value: "parfum", label: "Parfum / Extrait" },
@@ -42,6 +44,7 @@ export function emptyProduct(): ProductInput {
     inventory: { track: true, initialStock: 0, lowStockThreshold: 5 },
     availability: "in_stock", images: [], video: null,
     flags: { featured: false, bestseller: false, newArrival: true },
+    origin: "", authenticity: emptyAuthenticity(), bestsellerRank: null,
     skincare: null, fragrance: null, hasVariants: false, variants: [],
     countsTowardFreeDelivery: true, related: emptyRelated(),
   };
@@ -66,6 +69,9 @@ export function productToInput(id: string, p: ProductDoc): ProductInput {
     inventory: { track: p.inventory?.track ?? false, initialStock: 0, lowStockThreshold: p.inventory?.lowStockThreshold ?? 5 },
     availability: p.availability, images: p.images ?? [], video: p.video ?? null,
     flags: { featured: !!p.flags?.featured, bestseller: !!p.flags?.bestseller, newArrival: !!p.flags?.newArrival },
+    origin: p.origin ?? "",
+    authenticity: { ...emptyAuthenticity(), ...(p.authenticity ?? {}) },
+    bestsellerRank: p.bestsellerRank ?? null,
     skincare: p.skincare ?? null, fragrance: p.fragrance ?? null,
     hasVariants: !!p.hasVariants,
     variants: (p.variants ?? []).map((v) => ({ id: v.id, label: v.label, sku: v.sku ?? "", price: v.price, salePrice: v.salePrice ?? null, initialStock: v.stock ?? 0, available: v.available, imagePath: v.imagePath ?? null, attributes: v.attributes ?? {} })),
@@ -306,6 +312,25 @@ export function ProductForm({ initial, existing }: { initial: ProductInput; exis
             </div>
           </Section>
 
+          <Section title="Authenticity" description="Shown on the product page's Authenticity card. Batch is included in WhatsApp orders. Leave a field empty if you don't know it.">
+            <div className="space-y-4">
+              <TextField label="Origin" value={p.origin} onChange={(v) => set("origin", v)} maxLength={60} suggestions={ORIGINS} placeholder="e.g. Korea" hint="Shown as “Imported from …” on product cards." error={errors["origin"]} />
+              <TextField label="Bought from" value={p.authenticity.boughtFrom} onChange={(v) => set("authenticity", { ...p.authenticity, boughtFrom: v })} maxLength={120} placeholder="e.g. Olive Young, Seoul" error={errors["authenticity.boughtFrom"]} />
+              <FormGrid>
+                <TextField label="Batch number" value={p.authenticity.batch} onChange={(v) => set("authenticity", { ...p.authenticity, batch: v })} maxLength={60} error={errors["authenticity.batch"]} />
+                <TextField
+                  label="Expires"
+                  value={p.authenticity.expiry}
+                  onChange={(v) => set("authenticity", { ...p.authenticity, expiry: v })}
+                  onBlur={() => set("authenticity", { ...p.authenticity, expiry: normalizeExpiry(p.authenticity.expiry) })}
+                  maxLength={9}
+                  placeholder="MM / YYYY"
+                  error={errors["authenticity.expiry"]}
+                />
+              </FormGrid>
+            </div>
+          </Section>
+
           <Section title="Inventory">
             <div className="space-y-4">
               <TextField label="SKU" value={p.sku} onChange={(v) => set("sku", v)} maxLength={60} placeholder="e.g. AG-SER-030" />
@@ -336,7 +361,20 @@ export function ProductForm({ initial, existing }: { initial: ProductInput; exis
           <Section title="Merchandising">
             <div className="space-y-2">
               <SwitchField label="Featured" checked={p.flags.featured} onChange={(v) => set("flags", { ...p.flags, featured: v })} />
-              <SwitchField label="Bestseller" checked={p.flags.bestseller} onChange={(v) => set("flags", { ...p.flags, bestseller: v })} />
+              <SwitchField label="Bestseller" checked={p.flags.bestseller} onChange={(v) => setP((x) => ({ ...x, flags: { ...x.flags, bestseller: v }, bestsellerRank: v ? x.bestsellerRank : null }))} />
+              {p.flags.bestseller && (
+                <NumberField
+                  label="Best-seller rank"
+                  nullable
+                  min={1}
+                  max={999}
+                  value={p.bestsellerRank}
+                  onChange={(v) => set("bestsellerRank", v)}
+                  placeholder="Unranked"
+                  error={errors["bestsellerRank"]}
+                  hint="Lower shows first in the best-sellers rail; unranked products go last. Badges (#1, #2…) follow the order shown, skipping sold-out products."
+                />
+              )}
               <SwitchField label="New arrival" checked={p.flags.newArrival} onChange={(v) => set("flags", { ...p.flags, newArrival: v })} />
             </div>
           </Section>
@@ -441,6 +479,7 @@ function ProductPreview({ open, onOpenChange, p }: { open: boolean; onOpenChange
           </div>
           <div>
             <p className="eyebrow text-primary">{p.brand || TYPE_LABELS[p.productType]}</p>
+            {p.origin.trim() && <p className="mt-2 inline-block rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">Imported from {p.origin.trim()}</p>}
             <h2 className="mt-2 font-serif text-4xl font-medium">{p.name || "Product name"}</h2>
             <p className="mt-3 text-lg">
               {formatLKR(price)} {p.salePrice != null && p.salePrice < p.price && <span className="ml-2 text-sm text-muted-foreground line-through">{formatLKR(p.price)}</span>}

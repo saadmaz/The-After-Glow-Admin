@@ -70,6 +70,10 @@ const saveProduct = action("catalog.write", productInput, async (input, ctx) => 
       images: input.images,
       video: input.video,
       flags: input.flags,
+      origin: input.origin,
+      authenticity: input.authenticity,
+      // A rank only means something in the best-sellers rail, so it's dropped when the flag is off.
+      bestsellerRank: input.flags.bestseller ? input.bestsellerRank : null,
       skincare: input.productType === "skincare" ? input.skincare : null,
       fragrance: input.productType === "fragrance" ? input.fragrance : null,
       hasVariants: input.hasVariants,
@@ -77,8 +81,8 @@ const saveProduct = action("catalog.write", productInput, async (input, ctx) => 
       countsTowardFreeDelivery: input.countsTowardFreeDelivery,
       related: input.related,
       searchTokens: searchTokens({
-        words: [input.name, input.brand, input.categoryId, ...input.tags],
-        exact: [input.id, input.sku, ...variants.map((v) => v.sku)],
+        words: [input.name, input.brand, input.categoryId, input.origin, ...input.tags],
+        exact: [input.id, input.sku, input.authenticity.batch, ...variants.map((v) => v.sku)],
       }),
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: ctx.uid,
@@ -113,7 +117,7 @@ const saveProduct = action("catalog.write", productInput, async (input, ctx) => 
       targetType: "product",
       targetId: input.id,
       summary: `${input.isNew ? "Created" : "Updated"} product “${input.name}”`,
-      changes: diff(prev, doc, ["name", "price", "salePrice", "categoryId", "availability", "flags", "hasVariants"]),
+      changes: diff(prev, doc, ["name", "price", "salePrice", "categoryId", "availability", "flags", "bestsellerRank", "origin", "authenticity", "hasVariants"]),
     });
     return { id: input.id };
   });

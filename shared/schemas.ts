@@ -63,6 +63,22 @@ export const fragranceAttrs = z.object({
   projection: text(60).nullable(),
 });
 
+/** Product expiry as shown on the storefront's Authenticity card, e.g. "03 / 2027". */
+export const EXPIRY_RE = /^(0[1-9]|1[0-2]) \/ \d{4}$/;
+/** Where the product was imported from and which stock it is. Per product, not per variant. */
+export const authenticityInput = z.object({
+  boughtFrom: text(120).default(""),
+  batch: text(60).default(""),
+  expiry: z.string().trim().refine((v) => v === "" || EXPIRY_RE.test(v), "Use MM / YYYY, e.g. 03 / 2027").default(""),
+});
+export const emptyAuthenticity = () => ({ boughtFrom: "", batch: "", expiry: "" });
+
+/**
+ * Collection ids the storefront fills from product flags instead of a `collections` document
+ * (new arrivals, best sellers, offers). A real collection can't take one of these slugs.
+ */
+export const VIRTUAL_COLLECTION_IDS = ["new", "bestsellers", "offers"] as const;
+
 export const variantInput = z.object({
   id: z.string().trim().min(1).max(40).regex(/^[a-z0-9-]+$/),
   label: reqText(60),
@@ -103,6 +119,11 @@ export const productInput = z
     images: z.array(imageRef).max(12),
     video: z.object({ path: z.string().max(500), url: z.string().max(2000).refine(isSafeImageSrc) }).nullable(),
     flags: z.object({ featured: z.boolean(), bestseller: z.boolean(), newArrival: z.boolean() }),
+    /** Country the product was imported from, e.g. "Korea". Empty means not set. */
+    origin: text(60).default(""),
+    authenticity: authenticityInput.default(emptyAuthenticity),
+    /** Order in the storefront's best-sellers rail (lower first, unranked last). Stored as null unless `flags.bestseller`. */
+    bestsellerRank: z.number().int().min(1).max(999).nullable().default(null),
     skincare: skincareAttrs.nullable(),
     fragrance: fragranceAttrs.nullable(),
     hasVariants: z.boolean(),
@@ -162,6 +183,10 @@ export const collectionInput = z.object({
   status: z.enum(["draft", "scheduled", "published", "archived"]),
   publishAt: millis,
   unpublishAt: millis,
+}).superRefine((c, ctx) => {
+  // Only new collections: an existing collection keeps its slug (the storefront never reads it, though).
+  if (c.isNew && (VIRTUAL_COLLECTION_IDS as readonly string[]).includes(c.id))
+    ctx.addIssue({ code: "custom", path: ["id"], message: `"${c.id}" is reserved: the storefront fills it automatically from product flags` });
 });
 export type CollectionInput = z.infer<typeof collectionInput>;
 
