@@ -1,14 +1,32 @@
-import { httpsCallable, type FunctionsError } from "firebase/functions";
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { functions } from "./firebase";
+import { auth } from "./firebase";
 
-const adminFn = httpsCallable<{ action: string; data: unknown }, unknown>(functions, "admin", { timeout: 120_000 });
+type ApiError = Error & { code: string };
 
-/** Calls a trusted admin action (functions/src/admin/registry.ts). */
+/**
+ * Calls a trusted admin action (functions/src/admin/registry.ts) on the Worker at /api/admin, which verifies
+ * the caller's Firebase ID token. Errors carry the same `functions/<code>` codes the old callable used.
+ */
 export async function callAdmin<T = unknown>(action: string, data: unknown): Promise<T> {
-  const res = await adminFn({ action, data });
-  return res.data as T;
+  const user = auth.currentUser;
+  if (!user) throw Object.assign(new Error("Please sign in again."), { code: "functions/unauthenticated" });
+  let res: Response;
+  try {
+    res = await fetch("/api/admin", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${await user.getIdToken()}` },
+      body: JSON.stringify({ action, data }),
+    });
+  } catch {
+    throw Object.assign(new Error("Network error."), { code: "functions/unavailable" });
+  }
+  const body = (await res.json().catch(() => null)) as { result?: T; error?: { code: string; message: string } } | null;
+  if (!res.ok || !body || body.error) {
+    const code = body?.error?.code ?? "internal";
+    throw Object.assign(new Error(body?.error?.message ?? "Something went wrong."), { code: `functions/${code}` }) as ApiError;
+  }
+  return body.result as T;
 }
 
 const FRIENDLY: Record<string, string> = {
@@ -30,7 +48,7 @@ const FRIENDLY: Record<string, string> = {
 
 /** Converts Firebase errors into messages an admin can act on — never raw stack traces. */
 export function errorMessage(e: unknown): string {
-  const err = e as Partial<FunctionsError> & { code?: string; message?: string };
+  const err = e as { code?: string; message?: string };
   const code = err?.code ?? "";
   // Callable HttpsErrors thrown deliberately by our functions carry a human message.
   const deliberate = ["functions/invalid-argument", "functions/not-found", "functions/failed-precondition", "functions/already-exists", "functions/permission-denied"];

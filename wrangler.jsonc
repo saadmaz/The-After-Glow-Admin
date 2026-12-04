@@ -1,8 +1,26 @@
 {
   "name": "the-after-glow-admin",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // The action code under functions/src was written for Cloud Functions + firebase-admin. These aliases
+  // swap in REST-based stand-ins so it runs unchanged on the free Firebase plan.
+  "alias": {
+    "firebase-admin/app": "./worker/shims/app.ts",
+    "firebase-admin/firestore": "./worker/shims/firestore.ts",
+    "firebase-admin/auth": "./worker/shims/auth.ts",
+    "firebase-admin/storage": "./worker/shims/storage.ts",
+    "firebase-functions/v2/https": "./worker/shims/https.ts",
+    "firebase-functions/v2/scheduler": "./worker/shims/scheduler.ts",
+    "firebase-functions/v2": "./worker/shims/functions-v2.ts",
+    "@shared": "./shared",
+    "zod": "./node_modules/zod"
   }
 }

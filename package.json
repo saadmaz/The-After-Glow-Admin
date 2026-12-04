@@ -18,7 +18,8 @@
     "seed:emulator": "tsx scripts/seed-emulator.ts",
     "bootstrap:admin": "tsx scripts/bootstrap-super-admin.ts",
     "migrate:supabase": "tsx scripts/migrate-from-supabase.ts",
-    "test:migration": "firebase emulators:exec --only firestore,storage --project demo-afterglow \"tsx tests/scripts/migrate-e2e.ts\""
+    "test:migration": "firebase emulators:exec --only firestore,storage --project demo-afterglow \"tsx tests/scripts/migrate-e2e.ts\"",
+    "test:worker": "firebase emulators:exec --only firestore,auth --project demo-afterglow \"vitest run --config vitest.worker.config.ts\""
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.2.1",
