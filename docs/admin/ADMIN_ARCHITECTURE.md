@@ -1,7 +1,7 @@
 # Admin Architecture — The After Glow
 
 Status: **Phase 0 audit complete; foundation and modules implemented in this repo.**
-Storefront migration to Firebase is pending (see [README](../../README.md#storefront-migration-to-firebase)).
+The storefront and the admin share one Firebase project.
 
 ---
 
@@ -11,7 +11,7 @@ Two repositories exist:
 
 | Repo | Purpose | State at audit |
 | --- | --- | --- |
-| `The-After-Glow` | Customer storefront | Working TanStack Start app on **Supabase** |
+| `The-After-Glow` | Customer storefront | Customer-facing TanStack Start app, now on Firestore |
 | `The-After-Glow-Admin` (this repo) | Admin portal | Empty (README only) |
 
 ### 1.1 Storefront findings
@@ -20,23 +20,21 @@ Two repositories exist:
 | --- | --- |
 | Framework | TanStack Start 1.168 (SSR), React 19, TanStack Router (file-based), TanStack Query, Tailwind v4, shadcn/ui (new-york), `motion`, lucide icons |
 | Hosting | Cloudflare Workers via Nitro `cloudflare_module` preset |
-| Backend | **Supabase Postgres** with RLS. No Firebase anywhere (no config, SDK, rules or functions) |
+| Backend | Firestore (shared with the admin) |
 | Routes | `/`, `/shop`, `/product/$id`, `/checkout` |
-| Products | `public.products` table: `id, name, category (text), price (int LKR), original_price, image (asset key e.g. "skincare"), description, benefits[], how_to_use, concerns[], bestseller, in_stock, created_at`. Migrations 0001–0002 add `stock_quantity` (null means untracked), `counts_toward_free_delivery`, and a `product_relationships` table (complete routine, pairs with, frequently bought together, similar). There is no status, SKU, variants or real image URL |
 | Categories | Hardcoded array `CATEGORIES` in `src/lib/catalog.ts` and duplicated in the homepage and header |
-| Orders | `public.orders`: `id uuid, customer_name, phone, email, address, city, items jsonb, subtotal, delivery_fee, total, payment_method 'cod', status, created_at`. Migrations 0001–0002 add `order_reference` (`AG-` + 8 Crockford base32 characters), `payment_status`, the courier name and tracking reference, `estimated_delivery_date` and `idempotency_key`, plus the `order_items` and `order_status_history` tables. A server function inserts orders with the service-role key and recomputes prices server-side (good). Customers can track an order by reference and phone, rate-limited through `rate_limit_events` |
 | Delivery | A `store_settings` row holds the free-delivery threshold, fee, estimate text, WhatsApp number, COD switch and max quantity per item. Hardcoded fallbacks remain in `src/lib/pricing.ts` and in the header announcement copy |
 | Homepage | Fully hardcoded (hero, category tiles, concerns, journal teasers) |
 | Newsletter | `newsletter_subscriptions` table (0002) with consent timestamp and source |
 | Cart/Wishlist | `localStorage` client state |
-| Auth | Supabase auth plumbing generated but no customer login UI |
 | Customers, reviews, journal, collections, discounts, gift boxes, media | Do not exist |
 
-### 1.2 Decision: migrate to Firebase
+### 1.2 Decision: one Firebase project
 
 The brief requires Firebase (Firestore, Auth, Storage, Functions, App Check) **and** that the admin and storefront
-share one data architecture. Because the storefront was on Supabase, the product owner chose (2026-12-02) to
-**migrate both systems to a single Firebase project**. The admin repo is built first; the storefront follows.
+share one data architecture. The product owner chose (2026-12-02) a
+**single Firebase project for both systems**. The admin repo was built first; the storefront follows.
+Production runs on Cloudflare with the free Firebase plan (see [CLOUDFLARE_FREE_PLAN.md](CLOUDFLARE_FREE_PLAN.md)).
 
 Consequences:
 
@@ -52,13 +50,6 @@ Consequences:
   * the per-item quantity cap;
   * rate limiting;
   * newsletter consent.
-* A one-off migration script, `scripts/migrate-from-supabase.ts`, copies the Supabase data into Firestore. It does
-  a dry run by default. It copies:
-  * the catalogue and settings;
-  * orders, with their items and history;
-  * newsletter subscribers.
-
-  See [FIRESTORE_DATA_MAPPING.md](FIRESTORE_DATA_MAPPING.md#1-legacy--firestore-mapping).
 * Shopify is not used anywhere.
 
 ---
@@ -103,11 +94,11 @@ functions/         Cloud Functions (Node 22, bundled with esbuild so shared/ is 
 src/               Admin SPA (Vite + React 19 + TanStack Router + Query + Tailwind v4 + shadcn/ui)
 firestore.rules    Read rules; client writes denied for everything
 storage.rules      Upload rules per folder, type and size
-scripts/           bootstrap-super-admin, seed-emulator, migrate-from-supabase, gen-routes
-  lib/             Legacy (Supabase) → Firestore mappers + the storefront's seed catalogue
+worker/            Cloudflare Worker: /api/admin, /api/upload, /media, cron; shims/ = REST stand-ins for firebase-admin
+scripts/           bootstrap-super-admin, gen-routes
 tests/rules/       Emulator-backed Firestore and Storage rules tests
 tests/functions/   Emulator-backed Cloud Function tests (orders, permissions, publishing, limits…)
-tests/scripts/     End-to-end migration test against a fake Supabase REST API
+tests/worker/      Admin actions on the Worker stand-ins (emulator)
 ```
 
 ### 2.2 Why a separate admin app (not `/admin` inside the storefront)
@@ -202,7 +193,7 @@ Public rules only expose published documents, so drafts cannot leak. See
 
 ## 7. Storefront integration contract
 
-The storefront (after migration) must:
+The storefront must:
 
 * Read products with `where("status","==","published")`.
 * Read `settings/public` for delivery threshold, fees, contact info, checkout messages.
@@ -221,4 +212,4 @@ short stale times; homepage/settings cached ≤ 60 s).
 ## 8. Environments & regions
 
 * Functions, Firestore and Storage: `asia-south1` (Mumbai) — the closest region to Sri Lanka.
-* Local development uses the Firebase Emulator Suite (`npm run emulators`), seeded by `npm run seed:emulator`.
+* Local development uses the Firebase Emulator Suite (`npm run emulators`).

@@ -5,10 +5,9 @@ Scope: this repository, which includes:
 * the admin SPA;
 * Firestore and Storage rules;
 * all Cloud Functions, including the public storefront callables;
-* the migration and bootstrap scripts.
+* the bootstrap script.
 
-Reviewed 2026-12-02. The storefront repo is out of scope until it is migrated, but its integration contract is
-covered in §5.
+Reviewed 2026-12-02. The storefront repo is out of scope, but its integration contract is covered in §5.
 
 Severity: 🔴 must fix before launch · 🟠 should fix · 🟢 informational. Status: ✅ addressed · ⚠ open (action
 listed) · ℹ accepted.
@@ -94,7 +93,7 @@ listed) · ℹ accepted.
 | Every admin change produces an audit entry (who, role, action, target, field-level changes). Scheduled changes are logged as `system` | `functions/src/lib/audit.ts` | ✅ Tested |
 | Audit log readable only with `audit.read`. No code path edits or deletes entries | rules + no such action | ✅ |
 | Audit entries never contain customer PII (order numbers and IDs only) | `audit.ts` callers | ✅ |
-| Migration and bootstrap read the Supabase service key and Firebase credentials **only from environment variables**. They never print them or take them on the command line | `scripts/*.ts` | ✅ |
+| Bootstrap reads Firebase credentials **only from environment variables**. They never print them or take them on the command line | `scripts/*.ts` | ✅ |
 | `functions/.env.*` (holds `RATE_LIMIT_SALT`) and root `.env*` files are git-ignored, except the examples | `.gitignore`, `functions/.gitignore` | ✅ |
 
 ### Hosting
@@ -113,7 +112,7 @@ listed) · ℹ accepted.
 | 2 | Signing out left orders and customer addresses in the browser's offline Firestore cache | 🟠 | `endSession()` terminates Firestore and clears IndexedDB on every sign-out (manual, idle, disabled) |
 | 3 | An editor without publish rights could change a live product, article or banner by editing it in place | 🟠 | Handlers require the publish permission when the target is already live |
 | 4 | Public callables had no abuse limits | 🟠 | Firestore sliding-window rate limiter, hashed IPs, TTL cleanup |
-| 5 | New order numbers were derived from the document ID, in a different format from the references customers already hold | 🟢 | Random `AG-XXXXXXXX` in the storefront's Crockford alphabet (~1.1 × 10¹² possibilities), with an in-transaction uniqueness check. Legacy references are kept as they are |
+| 5 | New order numbers were derived from the document ID, in a different format from the references customers already hold | 🟢 | Random `AG-XXXXXXXX` in the storefront's Crockford alphabet (~1.1 × 10¹² possibilities), with an in-transaction uniqueness check. |
 | 6 | Dashboard day buckets used UTC, so orders after 18:30 Sri Lanka time were counted on the previous day | 🟢 | `businessDay()` uses Asia/Colombo |
 | 7 | Signing out froze the tab in a redirect loop (`/admin/login?redirect=/admin/login?…`), so the cache wipe from #2 and the reload never finished. Found by the browser smoke test | 🟠 | `_authed.tsx` navigates once per sign-out; the login page rejects redirects to itself. See [ADMIN_TESTING_REPORT.md §3.1](ADMIN_TESTING_REPORT.md#31-bug-found-and-fixed-by-this-run) |
 
@@ -130,7 +129,7 @@ listed) · ℹ accepted.
 | G | Customer PII is visible to Order Managers and Admins | ℹ | Needed to deliver orders. Access is permission-gated, and order exports are audited |
 | H | Product list loads up to 500 products client-side | ℹ | A performance limit, not a security one. Product docs contain no secrets |
 
-## 5. Requirements for the storefront (when migrated)
+## 5. Requirements for the storefront
 
 * Never hold a service-account key or any admin credential. It needs only the public web config, plus App Check.
 * Never compute the payable total. Show `quoteCart`, submit `placeOrder`, and display the totals it returns.

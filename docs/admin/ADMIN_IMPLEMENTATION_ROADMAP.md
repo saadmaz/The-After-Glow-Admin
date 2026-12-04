@@ -1,6 +1,6 @@
 # Admin Implementation Roadmap
 
-Legend: ✅ done in this repo · 🟡 done here, needs the storefront migration to become visible to customers · ⏳ not started
+Legend: ✅ done in this repo · 🟡 done here· ⏳ not started
 
 | Phase | Scope | Status |
 | --- | --- | --- |
@@ -11,9 +11,8 @@ Legend: ✅ done in this repo · 🟡 done here, needs the storefront migration 
 | 4 — Commerce | Orders list and detail, state machine, COD queue, internal notes, courier and delivery-date editing, courier CSV exports, customers. Storefront callables, including public order tracking and rate limiting | ✅ / 🟡 |
 | 5 — Marketing | Reviews moderation, promotions (incl. automatic 10 % bundle), gift boxes, newsletter | ✅ / 🟡 |
 | 6 — Configuration | Business, delivery and checkout settings (including max quantity per item); team and permissions; Activity Log viewer | ✅ |
-| 7 — Hardening | Unit tests (domain logic and migration mappers), rules tests, Cloud Function integration tests, a migration end-to-end test, a browser smoke test, lint, the security review and the deployment guide | ✅ (see [ADMIN_TESTING_REPORT.md](ADMIN_TESTING_REPORT.md)) |
-| 7b — Data migration | `scripts/migrate-from-supabase.ts` copies the catalogue, relationships, settings, orders (with items and history), customers and newsletter subscribers, and rebuilds the stats | ✅ built and tested; ⏳ not yet run against production |
-| 8 — Storefront migration | Replace Supabase in `The-After-Glow` with Firestore reads + callables | ⏳ next, see [README](../../README.md#storefront-migration-to-firebase) |
+| 7 — Hardening | Unit tests (domain logic), rules tests, Cloud Function and Worker integration tests, a browser smoke test, lint, the security review and the deployment guide | ✅ (see [ADMIN_TESTING_REPORT.md](ADMIN_TESTING_REPORT.md)) |
+| 8 — Cloudflare, free plan | Admin backend on a Cloudflare Worker, media in R2, cron for scheduled publishing | ✅ |
 
 ## Order of work inside each phase
 
@@ -24,9 +23,6 @@ Legend: ✅ done in this repo · 🟡 done here, needs the storefront migration 
 
 ## Known follow-ups
 
-* **Storefront migration** (phase 8): products, settings, content, banners, reviews, newsletter and checkout
-  callables. Until it's done, changes made in the admin are stored in Firestore but **not yet visible on the live
-  site**, which still reads Supabase.
 * Reserved stock: not implemented. Stock is decremented when an order is placed and restocked on
   cancellation or return.
 * Live courier APIs: not integrated. Only CSV exports exist.

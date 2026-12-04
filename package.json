@@ -15,10 +15,7 @@
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-afterglow \"vitest run --config vitest.rules.config.ts\"",
     "test:functions": "firebase emulators:exec --only firestore,auth --project demo-afterglow \"vitest run --config vitest.functions.config.ts\"",
     "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-afterglow --import=.emulator-data --export-on-exit=.emulator-data",
-    "seed:emulator": "tsx scripts/seed-emulator.ts",
     "bootstrap:admin": "tsx scripts/bootstrap-super-admin.ts",
-    "migrate:supabase": "tsx scripts/migrate-from-supabase.ts",
-    "test:migration": "firebase emulators:exec --only firestore,storage --project demo-afterglow \"tsx tests/scripts/migrate-e2e.ts\"",
     "test:worker": "firebase emulators:exec --only firestore,auth --project demo-afterglow \"vitest run --config vitest.worker.config.ts\""
   },
   "dependencies": {

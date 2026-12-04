@@ -14,10 +14,9 @@ checks is in [ADMIN_SECURITY_REVIEW.md §6](ADMIN_SECURITY_REVIEW.md#6-how-to-re
 | --- | --- | --- |
 | Type check (SPA, `shared/`, scripts, and `functions/`) | `npm run typecheck`, `npm --prefix functions run typecheck` | ✅ pass |
 | Lint, including the "no client Firestore writes" import rule | `npm run lint` | ✅ clean |
-| Unit tests | `npm test` | ✅ **76** passed (`shared/domain.test.ts`, `scripts/lib/legacy.test.ts`) |
+| Unit tests | `npm test` | ✅ **71** passed (`shared/domain.test.ts`) |
 | Firestore and Storage rules | `npm run test:rules` | ✅ **20** passed (13 Firestore, 7 Storage) |
 | Cloud Functions integration | `npm run test:functions` | ✅ **36** passed |
-| Migration end to end | `npm run test:migration` | ✅ **15 / 15** checks PASS |
 | Functions bundle | `npm --prefix functions run build` | ✅ ok |
 | Production build | `npm run build` | ✅ ok. Largest chunk: `firebase`, 720 kB (215 kB gzip), cached long-term |
 | Browser smoke test (headless Chrome) | see §3 | ✅ 37 page visits, 0 console or page errors, sign-out verified |
@@ -32,13 +31,13 @@ in §3.1.
 
 ### 2.1 Unit tests: `npm test` (Vitest, no emulators)
 
-**`shared/domain.test.ts`**: the pure domain layer that the SPA, the functions and the migration share.
+**`shared/domain.test.ts`**: the pure domain layer that the SPA, the functions and the Worker share.
 
 | Area | Covered |
 | --- | --- |
 | Permissions | Super Admin has every permission. Only Super Admins manage the team and settings. Least privilege for specialist roles. Custom claims stay under Firebase's 1000-byte limit. Missing claims grant nothing |
 | Order state machine | The happy path; no skipping steps or reviving terminal states; every status has transitions. Effects: delivery books revenue and marks COD paid, cancellation restocks without revenue, a return after delivery reverses revenue and refunds |
-| Order references | Legacy uuid-based references are reproduced. New references use the storefront's Crockford alphabet (no I, L, O, U) and round-trip its normaliser. Customer typing is normalised |
+| Order references | References use the storefront's Crockford alphabet (no I, L, O, U) and round-trip its normaliser. Customer typing is normalised |
 | Delivery fee | Matches today's storefront (free from LKR 15,000, otherwise LKR 400). City overrides district overrides default. A null threshold is never free. Excluded items (gift sets) don't unlock free delivery. Remaining-to-free amount |
 | Discounts | Percentage and capped fixed amounts. Dates, limits and minimum order. Eligible lines only. The routine builder's 10% bundle needs enough distinct items. The quote applies the single best discount. Failure reasons. Sale prices apply only when lower |
 | Rich text | Unknown nodes and script-like links are dropped. Safe links, images and product references are kept. Garbage input becomes an empty document |
@@ -47,18 +46,6 @@ in §3.1.
 | Text helpers | Slugs, Sri Lankan phone normalisation, search tokens for prefixes, phones and order numbers |
 | Media references | Storage paths from download URLs. Paths collected from nested documents (used for safe deletion) |
 | Input schemas | A valid product passes. A product can't recommend itself. Sale price above the regular price, fractional rupees, negative stock and discounts over 100% are rejected. Orders never accept client prices |
-
-**`scripts/lib/legacy.test.ts`**: the Supabase → Firestore mappers used by the migration.
-
-* Products: legacy `original_price` (the higher "was" price) → `price` + `salePrice`; stock tracking only where the
-  legacy row had a count; recommendations kept in position order by kind; output accepted by the admin product
-  schema on the next save; the four storefront categories in storefront order.
-* Settings: `store_settings` mapped, business details never invented, details already entered in the admin kept.
-* Orders: statuses mapped (legacy `pending` and `refunded`); the customer-facing reference kept, with history events
-  built; the oldest orders fall back to the `items` jsonb and the uuid-based reference; dashboard stats rebuilt with
-  revenue on the delivery day, reversed on return; guest customers aggregated by phone, with spend counting
-  delivered orders only.
-* Newsletter: consent source and time kept, unsubscribes respected.
 
 ### 2.2 Rules tests: `npm run test:rules` (Firestore + Storage emulators)
 
@@ -94,34 +81,19 @@ the emulators.
 | Newsletter and reviews (3) | Subscribes only with explicit consent. Placing an order never subscribes the customer. Reviews start `pending` and are verified only against a delivered order |
 | Team (1) | Invites set claims from the server and return a setup link |
 
-### 2.4 Migration end-to-end test: `npm run test:migration` (Firestore + Storage emulators)
+### 2.4 Worker tests: `npm run test:worker` (Firestore + Auth emulators)
 
-File: `tests/scripts/migrate-e2e.ts`. It starts a fake Supabase PostgREST server with legacy-shaped rows, runs
-`scripts/migrate-from-supabase.ts` against it (dry run, then `--commit`, then a second `--commit`), and checks the
-Firestore result:
-
-1. The dry run writes nothing.
-2. Product `price` / `salePrice` mapped from the legacy prices.
-3. The product image is uploaded to Storage and referenced.
-4. Recommendations (`related.completeRoutine`) in order.
-5. Four categories created.
-6. Settings: free-delivery threshold, WhatsApp digits, max quantity per item.
-7. The oldest order keeps a uuid-based reference and is built from the `items` jsonb.
-8. A delivered order keeps its reference, courier and tracking number, and is marked paid.
-9. `refunded` becomes `returned` with a refunded payment, and a deleted product is kept as a line.
-10. History events (6 for the sample order) are not duplicated on re-run.
-11. The customer is merged by phone, with spend counting delivered orders only.
-12. Stats: revenue on the delivery day, reversed on the return day, cancellations counted.
-13. Newsletter statuses.
-14. A re-run doesn't duplicate media records.
-15. The service key is sent on every request to Supabase.
+File: `tests/worker/worker.test.ts`. The same admin actions run on the Cloudflare Worker's REST stand-ins for
+`firebase-admin`. Covered: non-admin and disabled-admin rejection, a field update, merge-set with nested increments,
+an order status transaction (dotted-path update, subcollection event, stats, audit), `count()` queries and the
+last-Super-Admin guard, team invite (Auth user, claims, reset link) and the scheduler's batch publishing.
 
 ---
 
 ## 3. Browser smoke test
 
 Not part of `npm` scripts. It is a manual check, run with puppeteer-core 24.10.0 driving the locally installed
-Chrome in headless mode, against `npm run emulators` + `npm run seed:emulator` + `npm run dev`. The script lived in
+Chrome in headless mode, against `npm run emulators` + `npm run dev`. The script lived in
 a temporary folder outside the repo.
 
 Steps and results (2026-12-02):
@@ -198,5 +170,3 @@ code review only.
 | App Check not tested end to end | Enforcement is off in every test (the emulators don't issue App Check tokens) | Test on staging with real reCAPTCHA Enterprise keys before `ENFORCE_APP_CHECK=true` (deployment §4) |
 | MFA not tested | Not enabled yet (security review item B) | Enrol a test admin in TOTP on staging and confirm sign-in and re-authentication |
 | Real courier upload formats unverified | Courier CSV templates follow common columns but haven't been uploaded to the couriers' portals | Export a sheet per courier and upload it to each portal once (deployment §9, step 3) |
-| Storefront not migrated | Nothing customer-facing reads Firestore yet. The callables are tested only through the test harness, not from the real storefront | Do the [storefront migration](../../README.md#storefront-migration-to-firebase), then repeat the smoke check in deployment §9 with a real COD order |
-| Migration only tested against a fake PostgREST | Real production data may contain shapes the fixtures don't | Run the dry run against production Supabase and review its warnings before `--commit` |

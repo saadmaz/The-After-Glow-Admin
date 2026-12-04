@@ -1,8 +1,6 @@
 # Firestore Data Mapping
 
-The zod schemas in `shared/schemas.ts` define every document shape. This document explains them and maps the
-legacy storefront tables (Supabase Postgres, `../The-After-Glow/drizzle/migrations/0000–0002`) onto them.
-The mapping code itself is `scripts/lib/legacy.ts` (unit-tested in `scripts/lib/legacy.test.ts`).
+The zod schemas in `shared/schemas.ts` define every document shape. This document explains them.
 
 Conventions:
 
@@ -10,87 +8,15 @@ Conventions:
 * Money is an **integer number of rupees**. The storefront already stores `8900` = LKR 8,900, and LKR retail
   prices have no cents.
 * Timestamps are Firestore `Timestamp`s set by the server (`createdAt`, `updatedAt`, `publishedAt`).
-* `updatedBy` / `publishedBy` hold the admin uid, or `"migration"`, `"seed"` or `"system"`.
+* `updatedBy` / `publishedBy` hold the admin uid, or `"system"`.
 * Arrays are **bounded** (the limits are below). Unbounded history lives in subcollections.
 * Document IDs are stable:
   * Catalogue entities use slugs, so existing `/product/$id` URLs keep working.
-  * Orders use auto IDs; migrated orders keep their legacy uuid.
-* Documents imported from the legacy store carry `migratedFrom: "supabase"`.
+  * Orders use auto IDs.
 
 ---
 
-## 1. Legacy → Firestore mapping
-
-### `products` (+ `product_relationships`) → `products/{id}`
-
-| Postgres column | Firestore field | Notes |
-| --- | --- | --- |
-| `id` | document ID and `slug` | Kept so existing `/product/$id` URLs keep working |
-| `name` | `name` | |
-| `category` (text) | `categoryId` (+ denormalised `categoryName`, `productType`) | `Skincare`→`skincare`, `Fragrance`→`fragrance`, `Body Care`→`body-care` (type `body`), `Gift Sets`→`gift-sets` (type `gift`). Each becomes a `categories/{slug}` doc |
-| `price`, `original_price` | `price`, `salePrice` | Legacy `original_price` was the higher "was" price. If it is above `price`, then `price = original_price` and `salePrice = price`; otherwise `salePrice = null` |
-| `image` (asset key, e.g. `skincare`) | `images[0]` | The migration uploads `src/assets/<key>.png` once to `products/legacy/<key>.png` and references it |
-| `description` | `description`, `shortDescription` | `shortDescription` is the first sentence |
-| `benefits[]` | `benefits[]` | |
-| `how_to_use` | `howToUse` | |
-| `concerns[]` | `skincare.skinConcerns[]` (skincare) or `tags[]` (others) | |
-| `bestseller` | `flags.bestseller` | |
-| `in_stock`, `stock_quantity` | `availability`, `inventory` | `stock_quantity NULL` means untracked: `inventory.track=false`. Otherwise `track=true`, `stock=stock_quantity`, and an opening `inventoryMovements` entry is written |
-| `counts_toward_free_delivery` | `countsTowardFreeDelivery` | |
-| `product_relationships` (`complete_routine`, `pairs_with`, `frequently_bought_together`, `similar`) | `related.{completeRoutine, pairsWith, frequentlyBoughtTogether, similar}` | Ordered by `position`, up to 8 each |
-| `created_at` | `createdAt`, `publishedAt` | |
-| — | `status = "published"` | |
-| — | `origin = ""`, `authenticity = { boughtFrom: "", batch: "", expiry: "" }`, `bestsellerRank = null` | Not in the legacy database. Staff fill them in the product form |
-
-### `store_settings` → `settings/public`
-
-| Column | Field |
-| --- | --- |
-| `free_delivery_threshold`, `delivery_fee`, `delivery_estimate` | `delivery.freeThreshold`, `delivery.defaultFee`, `delivery.estimatedMessage` |
-| `whatsapp_number` (`+94…`) | `business.whatsapp` (digits only) |
-| `cod_enabled` | `checkout.codEnabled` |
-| `max_quantity_per_item` | `checkout.maxQtyPerItem` |
-
-Business details the legacy store never held, such as email, address and social links, stay empty. Nothing is
-invented. Values already entered in the admin are kept.
-
-### `orders` + `order_items` + `order_status_history` → `orders/{uuid}` + `orders/{uuid}/events/*`
-
-| Postgres | Firestore |
-| --- | --- |
-| `id` (uuid) | document ID (kept) |
-| `order_reference` | `orderNumber`. This is what customers have, so it is kept exactly. Orders older than migration 0001 have none and get `AG-` + the first 8 uuid characters, the rule 0001 used |
-| `customer_name`, `phone`, `email` | `customer.{name, phone, email}` |
-| `address`, `city` | `shipping.{address, city}`. `district` is unknown for legacy orders (`null`) |
-| `order_items` rows (or the `items` jsonb for the oldest orders) | `items[] {productId, name, unitPrice, qty, lineTotal, categoryId, stockDeducted}`. Deleted products become `productId: "deleted-product"` |
-| `subtotal`, `delivery_fee`, `total` | `pricing.{subtotal, deliveryFee, total}`. `discountTotal = 0`, `giftBoxFee = 0` |
-| `status` | Same value, except legacy `pending` → `pending_confirmation` and legacy `refunded` → `returned` with `payment.status = "refunded"` |
-| `payment_status` | `paid`→`paid`, `refunded`→`refunded`, `pending`/`void`→`unpaid`. A delivered COD order still marked `pending` becomes `paid`, because COD cash is collected on delivery. The migration reports how many it adjusted |
-| `courier_name`, `courier_tracking_ref` | `courier.{name, trackingNumber}` |
-| `estimated_delivery_date` | `estimatedDeliveryDate` (`YYYY-MM-DD`) |
-| `order_status_history` | `events/legacy-NNN` (`type: "created"` or `"status_change"`, `actorId: "legacy:<actor>"`) |
-| `phone_normalized`, `idempotency_key` | not copied (recomputed; idempotency only matters for new checkouts) |
-
-Derived during migration:
-
-* **`customers/p_<phone>`**: one profile per normalised phone. It holds the latest name and email, up to 5
-  addresses, `orderCount`, and `totalSpent` counting delivered orders only.
-* **`stats/daily/days/*`**: rebuilt by replaying each order's history through the same `transitionEffects` rules
-  the Cloud Functions use. Revenue is booked on the delivery day and reversed on the return day.
-
-### `newsletter_subscriptions` → `newsletterSubscribers/{sha256(email)}`
-
-`status` is `unsubscribed` if `unsubscribed_at` is set. `consent = { given: true, source, at: consented_at, text: null }`.
-`text` is null because the legacy table didn't record the wording shown.
-
-### Not migrated
-
-* `rate_limit_events`: transient. Firestore has its own `rateLimits` collection.
-* `order_status_transitions`: replaced by `shared/orders.ts` (`ORDER_TRANSITIONS`).
-
----
-
-## 2. Collections
+## 1. Collections
 
 Legend: **R** = who may read via rules. All writes come from Cloud Functions; clients can't write anything.
 
@@ -156,7 +82,7 @@ section may point at them.
 
 ```ts
 {
-  orderNumber: "AG-XXXXXXXX",          // Crockford base32 (no I, L, O, U), unique; legacy refs kept
+  orderNumber: "AG-XXXXXXXX",          // Crockford base32 (no I, L, O, U), unique
   customerId, customerUid|null,
   customer: { name, phone, email|null },
   recipient: { name, phone } | null,
