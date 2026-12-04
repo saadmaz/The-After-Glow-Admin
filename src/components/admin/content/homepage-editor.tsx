@@ -30,9 +30,9 @@ export const SECTION_LABELS: Record<(typeof HOME_SECTION_TYPES)[number], string>
 };
 
 const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
-  categories: "Shows active top-level categories in their display order.",
+  categories: "Shows active top-level categories in their display order, as square photo cards with each category's image and description.",
   bestsellers:
-    "A ranked rail. Leave Products empty to show products marked Bestseller, ordered by their best-seller rank. Products picked here are shown in the order picked instead, and ranks are ignored.",
+    "Big product cards in a slider, with category filter chips and a 'Shop all' link to the full list. Leave Products empty to show products marked Bestseller, by best-seller rank (up to 12); products picked here show in the order picked instead.",
   skincare_editorial:
     "A teaser block (image, text, button). The filterable skincare grid has its own page, so point the button at /skincare.",
   reviews: "Shows approved customer reviews only.",
@@ -80,8 +80,8 @@ export function defaultHomepage(): HomepageContent {
       },
     ],
     sections: [
-      section("categories", "Shop by category", "", "find your ritual"),
       section("bestsellers", "Best sellers", "", "everyone is talking about"),
+      section("categories", "Shop by category", "", "find your ritual"),
       { ...section("collection", "Just landed", "", "fresh off the plane"), collectionId: "new" },
     ],
   };

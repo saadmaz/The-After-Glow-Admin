@@ -149,9 +149,9 @@ function CategoryDialog({ initial, all, onClose }: { initial: CategoryInput; all
             <NumberField label="Display order" value={c.displayOrder} min={0} max={10000} onChange={(v) => set("displayOrder", v ?? 0)} hint="Lower numbers show first." />
             <SelectField label="Status" value={c.status} onChange={(v) => set("status", v)} options={[{ value: "active", label: "Active" }, { value: "archived", label: "Archived (hidden)" }]} />
           </FormGrid>
-          <TextField label="Description" value={c.description} multiline rows={3} maxLength={1000} onChange={(v) => set("description", v)} />
+          <TextField label="Description" value={c.description} multiline rows={3} maxLength={1000} onChange={(v) => set("description", v)} hint="One short line under the name in Shop by category." />
           <FormGrid>
-            <ImageField label="Category image" value={c.image} onChange={(v) => set("image", v)} folder="categories" entityId={c.id || "new"} aspect="aspect-square" />
+            <ImageField label="Category image" value={c.image} onChange={(v) => set("image", v)} folder="categories" entityId={c.id || "new"} aspect="aspect-square" hint="Square photo, shown in Shop by category on the homepage." />
             <ImageField label="Category banner" value={c.banner} onChange={(v) => set("banner", v)} folder="categories" entityId={c.id || "new"} />
           </FormGrid>
         </div>
