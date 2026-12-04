@@ -9,6 +9,7 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/media/*"]
   },
+  "vars": { "MEDIA_PUBLIC_BASE": "https://admin.theafterglow.lk" },
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "after-glow-media" }],
   "triggers": { "crons": ["*/15 * * * *"] },
   // The action code under functions/src was written for Cloud Functions + firebase-admin. These aliases
