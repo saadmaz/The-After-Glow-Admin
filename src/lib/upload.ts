@@ -1,8 +1,7 @@
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { ACCEPTED_IMAGE_TYPES, ACCEPTED_VIDEO_TYPES } from "@shared/media";
 import { MEDIA_MAX_BYTES, type ImageRef, type MediaFolder } from "@shared/schemas";
 import { slugify } from "@shared/text";
-import { storage } from "./firebase";
+import { auth } from "./firebase";
 import { callAdmin } from "./api";
 
 const MAX_DIMENSION = 2400;
@@ -38,7 +37,7 @@ export function validateFile(file: File, allowVideo = false) {
 const EXT: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/avif": "avif", "image/gif": "gif", "video/mp4": "mp4", "video/webm": "webm" };
 
 /**
- * Optimises, uploads to Storage under `{folder}/{entityId}/…` and registers the asset in the
+ * Optimises, uploads to R2 (via the Worker) under `{folder}/{entityId}/…` and registers the asset in the
  * media library. Returns an ImageRef ready to store on a document.
  */
 export async function uploadAsset(opts: {
@@ -55,14 +54,24 @@ export async function uploadAsset(opts: {
   if (!isVideo && prepared.blob.size > MEDIA_MAX_BYTES) throw new UploadError(`${opts.file.name} is still over 10 MB after optimising. Use a smaller image.`);
   const base = slugify(opts.file.name.replace(/\.[^.]+$/, "")) || "asset";
   const path = `${opts.folder}/${slugify(opts.entityId ?? "") || "library"}/${Date.now()}-${base}.${EXT[prepared.type] ?? "bin"}`;
-  const task = uploadBytesResumable(ref(storage, path), prepared.blob, {
-    contentType: prepared.type,
-    cacheControl: "public, max-age=31536000, immutable",
+  const user = auth.currentUser;
+  if (!user) throw new UploadError("Please sign in again.");
+  const token = await user.getIdToken();
+  const url = await new Promise<string>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api/upload?path=${encodeURIComponent(path)}`);
+    xhr.setRequestHeader("authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("content-type", prepared.type);
+    xhr.upload.onprogress = (e) => e.lengthComputable && opts.onProgress?.(Math.round((e.loaded / e.total) * 100));
+    xhr.onerror = () => reject(new UploadError("Network error while uploading."));
+    xhr.onload = () => {
+      let body: { result?: { url: string }; error?: { message: string } } = {};
+      try { body = JSON.parse(xhr.responseText); } catch { /* ignore */ }
+      if (xhr.status >= 200 && xhr.status < 300 && body.result) resolve(body.result.url);
+      else reject(new UploadError(body.error?.message ?? "Upload failed."));
+    };
+    xhr.send(prepared.blob);
   });
-  await new Promise<void>((resolve, reject) => {
-    task.on("state_changed", (s) => opts.onProgress?.(Math.round((s.bytesTransferred / s.totalBytes) * 100)), reject, () => resolve());
-  });
-  const url = await getDownloadURL(task.snapshot.ref);
   await callAdmin("media.register", {
     path, url, folder: opts.folder, contentType: prepared.type, size: prepared.blob.size,
     width: prepared.width, height: prepared.height, label: opts.file.name.slice(0, 120), alt: opts.alt ?? "",

@@ -5,7 +5,9 @@ export function storagePathFromUrl(url: string): string | null {
   try {
     const u = new URL(url);
     const m = /\/o\/([^/?]+)/.exec(u.pathname);
-    return m ? decodeURIComponent(m[1]!) : null;
+    if (m) return decodeURIComponent(m[1]!);
+    // R2 media served by the Worker: https://host/media/<path>
+    return u.pathname.startsWith("/media/") ? decodeURIComponent(u.pathname.slice(7)) : null;
   } catch {
     return null;
   }
