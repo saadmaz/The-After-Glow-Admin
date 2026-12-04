@@ -48,7 +48,7 @@ function ReviewsPage() {
 
   return (
     <div>
-      <PageHeader title="Reviews" description="Only approved reviews appear on the storefront. Review text and ratings can't be edited — only moderated." />
+      <PageHeader title="Reviews" description="Only approved reviews appear on the storefront. Review text and ratings can't be edited, only moderated." />
       <Tabs value={status} onValueChange={(v) => void navigate({ search: { status: v as Status }, replace: true })} className="mb-4">
         <TabsList>
           {REVIEW_STATUSES.map((s) => (

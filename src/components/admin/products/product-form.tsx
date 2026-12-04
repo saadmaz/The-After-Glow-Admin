@@ -214,7 +214,7 @@ export function ProductForm({ initial, existing }: { initial: ProductInput; exis
             <FormGrid>
               <MoneyField label="Regular price" required value={p.price} onChange={(v) => set("price", v ?? 0)} error={errors["price"]} />
               <MoneyField label="Sale price" nullable value={p.salePrice} onChange={(v) => set("salePrice", v)} error={errors["salePrice"]} hint="Leave empty when not on sale." />
-              <Field label="Currency">{(id) => <Input id={id} value="LKR — Sri Lankan Rupee" disabled />}</Field>
+              <Field label="Currency">{(id) => <Input id={id} value="LKR (Sri Lankan Rupee)" disabled />}</Field>
               <div className="space-y-2">
                 <SwitchField label="Prices include tax" checked={p.taxIncluded} onChange={(v) => set("taxIncluded", v)} />
                 <SwitchField label="Show discount badge" description="Displays the saving when a sale price is set." checked={p.showDiscountBadge} onChange={(v) => set("showDiscountBadge", v)} />
@@ -435,7 +435,7 @@ function VariantsEditor({ p, setVariants, errors, existing }: { p: ProductInput;
                   <td className="py-2 pr-2"><Input value={v.sku} maxLength={60} aria-label="Variant SKU" onChange={(e) => update(i, { sku: e.target.value })} /></td>
                   <td className="py-2 pr-2"><Input inputMode="numeric" className="tabular" value={v.price} aria-label="Variant price" onChange={(e) => update(i, { price: Number(e.target.value.replace(/\D/g, "")) || 0 })} /></td>
                   <td className="py-2 pr-2">
-                    <Input inputMode="numeric" className="tabular" value={v.salePrice ?? ""} placeholder="—" aria-label="Variant sale price" aria-invalid={!!errors[`variants.${i}.salePrice`]}
+                    <Input inputMode="numeric" className="tabular" value={v.salePrice ?? ""} placeholder="-" aria-label="Variant sale price" aria-invalid={!!errors[`variants.${i}.salePrice`]}
                       onChange={(e) => update(i, { salePrice: e.target.value.replace(/\D/g, "") ? Number(e.target.value.replace(/\D/g, "")) : null })} />
                   </td>
                   <td className="py-2 pr-2">
@@ -470,7 +470,7 @@ function ProductPreview({ open, onOpenChange, p }: { open: boolean; onOpenChange
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Preview — not visible to customers until published</DialogTitle>
+          <DialogTitle>Preview, not visible to customers until published</DialogTitle>
         </DialogHeader>
         <div className="grid gap-8 bg-alice p-6 md:grid-cols-2">
           <div className="space-y-2">

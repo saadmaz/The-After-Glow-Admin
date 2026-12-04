@@ -1,4 +1,4 @@
-# Admin Architecture — The After Glow
+# Admin Architecture: The After Glow
 
 Status: **Phase 0 audit complete; foundation and modules implemented in this repo.**
 The storefront and the admin share one Firebase project.
@@ -176,7 +176,7 @@ The SPA reads Firestore directly with the Web SDK (rules-checked), using TanStac
   If the catalogue nears 500 products, switch those screens to cursor pagination as the orders list does.
 * Real-time listeners are used only for small, high-value views (unconfirmed COD queue, own admin profile).
 * The dashboard reads **pre-aggregated daily stats docs** (`stats/daily/days/{yyyy-mm-dd}`) plus `count()`
-  aggregation queries — never full collection scans.
+  aggregation queries, never full collection scans.
 * Text search uses a server-maintained `searchTokens` array (`array-contains`) for orders, customers and products.
 
 ## 6. Draft vs published content
@@ -211,5 +211,5 @@ short stale times; homepage/settings cached ≤ 60 s).
 
 ## 8. Environments & regions
 
-* Functions, Firestore and Storage: `asia-south1` (Mumbai) — the closest region to Sri Lanka.
+* Functions, Firestore and Storage: `asia-south1` (Mumbai), the closest region to Sri Lanka.
 * Local development uses the Firebase Emulator Suite (`npm run emulators`).

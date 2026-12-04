@@ -84,7 +84,7 @@ export function ContentActions({
   onPreview?: () => void;
 }) {
   const inv = [["doc", `contentDrafts/${contentKey}`], ["doc", `contentPublished/${contentKey}`], ["content"]];
-  const save = useAdminAction<{ key: string; data: unknown }>("content.saveDraft", { success: "Draft saved — not live yet", invalidate: inv });
+  const save = useAdminAction<{ key: string; data: unknown }>("content.saveDraft", { success: "Draft saved, not live yet", invalidate: inv });
   const publish = useAdminAction<{ key: string }, { version: number }>("content.publish", { success: (r) => `Published (version ${r.version}). The storefront now shows these changes.`, invalidate: inv });
   const discard = useAdminAction<{ key: string }>("content.discardDraft", { success: "Draft reverted to the published version", invalidate: inv });
   const busy = save.isPending || publish.isPending || discard.isPending;
@@ -173,7 +173,7 @@ export function CtaField({ label, value, onChange }: { label: string; value: Cta
 export function PreviewFrame({ children }: { children: ReactNode }) {
   return (
     <div className="max-h-[75vh] overflow-y-auto rounded-md border bg-[#f7f9fa]">
-      <div className="sticky top-0 z-10 bg-warning/90 px-3 py-1 text-center text-xs font-medium text-white">DRAFT PREVIEW — not visible to customers until published</div>
+      <div className="sticky top-0 z-10 bg-warning/90 px-3 py-1 text-center text-xs font-medium text-white">DRAFT PREVIEW, not visible to customers until published</div>
       {children}
     </div>
   );

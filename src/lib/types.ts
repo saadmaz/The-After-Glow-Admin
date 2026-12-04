@@ -1,7 +1,7 @@
 /**
  * Client-side shapes of Firestore documents (as written by Cloud Functions).
  * See docs/admin/FIRESTORE_DATA_MAPPING.md. Timestamps arrive as Firestore `Timestamp`
- * — convert with `toDate` / `toMillis` from `@/lib/data`.
+ * objects, so convert with `toDate` / `toMillis` from `@/lib/data`.
  */
 import type { Timestamp } from "firebase/firestore";
 import type { OrderStatus, PaymentStatus } from "@shared/orders";

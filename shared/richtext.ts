@@ -1,5 +1,5 @@
 /**
- * Rich text is stored as TipTap/ProseMirror JSON — never HTML — and sanitised server-side against
+ * Rich text is stored as TipTap/ProseMirror JSON, never HTML, and sanitised server-side against
  * this whitelist before it is saved. The storefront renders it with a matching whitelist renderer,
  * so admin content can't inject markup or scripts.
  */

@@ -1,4 +1,4 @@
-# The After Glow — Admin Portal
+# The After Glow Admin Portal
 
 The admin portal and CMS for **The After Glow**, a Sri Lankan skincare and fragrance store. Staff use it to manage
 the catalogue, orders (cash on delivery), inventory, homepage and website content, journal, promotions, reviews,
@@ -118,7 +118,7 @@ it again on the next start. To start from a clean slate, delete `.emulator-data/
 
 ### Troubleshooting
 
-* **"Couldn't load this — you're offline or the database is unreachable"** after many quick full-page reloads. This
+* **"Couldn't load this: you're offline or the database is unreachable"** after many quick full-page reloads. This
   is an emulator quirk: the Firestore emulator speaks HTTP/1.1, which allows 6 connections per host. Reload once,
   or navigate inside the app. It doesn't happen in production. See
   [ADMIN_TESTING_REPORT.md §3.2](docs/admin/ADMIN_TESTING_REPORT.md#32-emulator-note-could-not-reach-cloud-firestore-backend).

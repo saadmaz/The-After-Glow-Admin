@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// The After Glow — Firestore security rules.
+// The After Glow Firestore security rules.
 //
 // Principles:
 //  * Clients NEVER write business data. All writes go through Cloud Functions (Admin SDK bypasses rules),

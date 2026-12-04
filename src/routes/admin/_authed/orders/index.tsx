@@ -152,7 +152,7 @@ function OrdersTable({ search, setSearch }: { search: Search; setSearch: (p: Par
             )}
             {built.ignored.length > 0 && (
               <p className="w-full text-xs text-warning">
-                {built.searching ? "Search can't be combined with other filters — ignoring" : "This filter combination isn't supported — ignoring"}: {built.ignored.join(", ")}.
+                {built.searching ? "Search can't be combined with other filters, so these are ignored" : "This filter combination isn't supported, so these are ignored"}: {built.ignored.join(", ")}.
               </p>
             )}
           </>
@@ -196,7 +196,7 @@ function OrdersTable({ search, setSearch }: { search: Search; setSearch: (p: Par
                   <TableCell className="max-w-40 truncate">{o.customer?.name}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{o.customer?.phone}</TableCell>
                   <TableCell className="text-sm">{o.shipping?.city}</TableCell>
-                  <TableCell className="text-sm">{o.shipping?.district ?? "—"}</TableCell>
+                  <TableCell className="text-sm">{o.shipping?.district ?? "-"}</TableCell>
                   <TableCell className="text-right tabular">{formatLKR(o.pricing?.total)}</TableCell>
                   <TableCell>
                     <span className="mr-1.5 text-xs uppercase text-muted-foreground">{o.payment?.method}</span>

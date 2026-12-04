@@ -99,7 +99,7 @@ const recordAttempt = action("orders.update", confirmationAttemptInput, async (i
       type: "confirmation_attempt", from: null, to: null, reason: input.outcome, note: input.note,
       actorId: ctx.uid, actorName: ctx.name || ctx.email, actorRole: ctx.role, createdAt: FieldValue.serverTimestamp(),
     });
-    auditTx(tx, ctx, { action: "order.confirmation_attempt", targetType: "order", targetId: ref.id, summary: `${snap.get("orderNumber")}: confirmation attempt — ${input.outcome}` });
+    auditTx(tx, ctx, { action: "order.confirmation_attempt", targetType: "order", targetId: ref.id, summary: `${snap.get("orderNumber")}: confirmation attempt (${input.outcome})` });
   });
   return { ok: true };
 });

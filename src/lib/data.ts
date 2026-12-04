@@ -29,7 +29,7 @@ export function toMillis(v: unknown): number | null {
 
 export function fmtDate(v: unknown, withTime = false): string {
   const d = toDate(v);
-  if (!d) return "—";
+  if (!d) return "-";
   return d.toLocaleString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -64,7 +64,7 @@ export function useList<T>(key: QueryKey, q: Query | null, opts: { enabled?: boo
   });
 }
 
-/** Server-side count aggregation — costs 1 read per 1000 matched docs instead of reading them all. */
+/** Server-side count aggregation: costs 1 read per 1000 matched docs instead of reading them all. */
 export function useCount(key: QueryKey, q: Query | null, opts: { enabled?: boolean; refetchInterval?: number } = {}) {
   return useQuery({
     queryKey: ["count", ...key],

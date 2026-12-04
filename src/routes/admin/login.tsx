@@ -53,7 +53,7 @@ function Login() {
             <br />
             <em className="text-[#e7a3b5]">beautifully.</em>
           </p>
-          <p className="mt-4 max-w-sm text-sm text-white/70">Products, orders, content and customers — one place to manage The After Glow.</p>
+          <p className="mt-4 max-w-sm text-sm text-white/70">Products, orders, content and customers: one place to manage The After Glow.</p>
         </div>
         <p className="text-xs text-white/50">Authorised staff only. Activity is logged.</p>
       </div>

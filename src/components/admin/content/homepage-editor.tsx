@@ -288,7 +288,7 @@ function HomepagePreview({ data, open, onOpenChange }: { data: HomepageContent; 
                       })}
                     </div>
                   ) : (
-                    !(s.image && IMAGE_TYPES.includes(s.type)) && <p className="text-xs italic text-muted-foreground">[{SECTION_LABELS[s.type]} — content filled automatically on the storefront]</p>
+                    !(s.image && IMAGE_TYPES.includes(s.type)) && <p className="text-xs italic text-muted-foreground">[{SECTION_LABELS[s.type]}: content filled automatically on the storefront]</p>
                   )}
                 </div>
                 {s.cta && <span className="mt-5 inline-block border-b border-primary text-xs tracking-[0.18em] text-primary">{s.cta.label.toUpperCase()}</span>}

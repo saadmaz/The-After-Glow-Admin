@@ -1,6 +1,6 @@
 /**
  * Courier CSV exports. Templates are configurable in Settings → Delivery (stored in
- * settings/private). The defaults below are a starting point — confirm each courier's current bulk
+ * settings/private). The defaults below are a starting point: confirm each courier's current bulk
  * upload format with your account manager and adjust the columns. No live courier API is integrated.
  */
 

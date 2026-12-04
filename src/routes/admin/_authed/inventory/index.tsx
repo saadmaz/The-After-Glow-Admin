@@ -172,10 +172,10 @@ function InventoryPage() {
                         <span className="max-w-56 truncate font-medium">{r.productName}</span>
                       </Link>
                     </TableCell>
-                    <TableCell className="text-sm">{r.variantLabel ?? "—"}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{r.sku || "—"}</TableCell>
+                    <TableCell className="text-sm">{r.variantLabel ?? "-"}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{r.sku || "-"}</TableCell>
                     <TableCell className="text-right font-medium tabular">{r.stock}</TableCell>
-                    <TableCell className="text-right text-muted-foreground tabular">{r.tracked ? r.threshold : "—"}</TableCell>
+                    <TableCell className="text-right text-muted-foreground tabular">{r.tracked ? r.threshold : "-"}</TableCell>
                     <TableCell><StatusBadge {...STATE_BADGE[r.state]} /></TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
@@ -212,7 +212,7 @@ function AdjustDialog({ row, onClose }: { row: StockRow | null; onClose: () => v
   const current = row?.stock ?? 0;
   const n = amount ?? 0;
   const next = mode === "add" ? current + n : mode === "remove" ? current - n : n;
-  const error = amount == null || (mode !== "set" && n <= 0) ? "Enter a quantity" : next < 0 ? `Only ${current} in stock — stock can't go below zero.` : next === current ? "That doesn't change the stock level." : null;
+  const error = amount == null || (mode !== "set" && n <= 0) ? "Enter a quantity" : next < 0 ? `Only ${current} in stock: stock can't go below zero.` : next === current ? "That doesn't change the stock level." : null;
   const reset = () => {
     setMode("add");
     setAmount(null);
@@ -225,7 +225,7 @@ function AdjustDialog({ row, onClose }: { row: StockRow | null; onClose: () => v
         <DialogHeader>
           <DialogTitle>Adjust stock</DialogTitle>
           <DialogDescription>
-            {row?.productName}{row?.variantLabel ? ` — ${row.variantLabel}` : ""}. Currently <strong>{current}</strong> in stock.
+            {row?.productName}{row?.variantLabel ? `, ${row.variantLabel}` : ""}. Currently <strong>{current}</strong> in stock.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -250,7 +250,7 @@ function AdjustDialog({ row, onClose }: { row: StockRow | null; onClose: () => v
           </div>
           <NumberField label={mode === "set" ? "New stock level" : "Quantity"} value={amount} min={0} max={1_000_000} nullable onChange={setAmount} hint={amount != null && next >= 0 ? `New stock level will be ${next}` : undefined} error={amount != null ? error : null} />
           <SelectField label="Reason" value={reason} onChange={setReason} options={MANUAL_REASONS} hint="Sales and cancellations adjust stock automatically." />
-          <TextField label="Note" value={note} onChange={setNote} maxLength={300} placeholder="Optional — e.g. supplier invoice number" />
+          <TextField label="Note" value={note} onChange={setNote} maxLength={300} placeholder="Optional, e.g. supplier invoice number" />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => { reset(); onClose(); }} disabled={m.isPending}>Cancel</Button>
@@ -314,7 +314,7 @@ function MovementHistory({ productId }: { productId: string | null }) {
               <TableRow key={m.id}>
                 <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{fmtDate(m.createdAt, true)}</TableCell>
                 <TableCell className="max-w-48 truncate text-sm">{m.productName}</TableCell>
-                <TableCell className="text-sm">{m.variantLabel ?? "—"}</TableCell>
+                <TableCell className="text-sm">{m.variantLabel ?? "-"}</TableCell>
                 <TableCell className="text-right tabular">{m.previous}</TableCell>
                 <TableCell className={`text-right font-medium tabular ${m.delta < 0 ? "text-destructive" : "text-success"}`}>{m.delta > 0 ? `+${m.delta}` : m.delta}</TableCell>
                 <TableCell className="text-right tabular">{m.next}</TableCell>

@@ -99,11 +99,11 @@ function JournalPage() {
                       </span>
                     </Link>
                   </TableCell>
-                  <TableCell className="text-sm">{a.category || "—"}</TableCell>
-                  <TableCell className="text-sm">{a.author || "—"}</TableCell>
+                  <TableCell className="text-sm">{a.category || "-"}</TableCell>
+                  <TableCell className="text-sm">{a.author || "-"}</TableCell>
                   <TableCell><StatusBadge status={a.status} /></TableCell>
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                    {a.status === "scheduled" ? `Scheduled ${fmtDate(a.publishAt, true)}` : a.publishedAt ? fmtDate(a.publishedAt) : "—"}
+                    {a.status === "scheduled" ? `Scheduled ${fmtDate(a.publishAt, true)}` : a.publishedAt ? fmtDate(a.publishedAt) : "-"}
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{fmtDate(a.updatedAt)}</TableCell>
                 </TableRow>

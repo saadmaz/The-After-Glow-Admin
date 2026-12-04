@@ -57,8 +57,8 @@ function PagesList() {
                   {p ? <StatusBadge status="published" label={`Live v${p.version}`} /> : <StatusBadge status="draft" label={d ? "Draft only" : "Not started"} />}
                   {p && d?.hasUnpublishedChanges && <StatusBadge status="scheduled" label="Unpublished changes" />}
                 </TableCell>
-                <TableCell className="text-xs text-muted-foreground">{p ? fmtDate(p.publishedAt, true) : "—"}</TableCell>
-                <TableCell className="text-xs text-muted-foreground">{d ? fmtDate(d.updatedAt, true) : "—"}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">{p ? fmtDate(p.publishedAt, true) : "-"}</TableCell>
+                <TableCell className="text-xs text-muted-foreground">{d ? fmtDate(d.updatedAt, true) : "-"}</TableCell>
                 <TableCell>
                   <Link to="/admin/content/$key" params={{ key }} aria-label={`Edit ${PAGE_NAMES[key]}`}><ChevronRight className="size-4" /></Link>
                 </TableCell>

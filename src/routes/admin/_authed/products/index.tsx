@@ -179,11 +179,11 @@ function ProductsPage() {
                         </span>
                       </Link>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{p.sku || "—"}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{p.sku || "-"}</TableCell>
                     <TableCell className="text-sm">{p.categoryName}</TableCell>
                     <TableCell className="text-right tabular">{formatLKR(p.price)}</TableCell>
-                    <TableCell className="text-right tabular">{p.salePrice != null ? formatLKR(p.salePrice) : "—"}</TableCell>
-                    <TableCell className="text-right tabular">{p.inventory?.track ? p.inventory.stock : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
+                    <TableCell className="text-right tabular">{p.salePrice != null ? formatLKR(p.salePrice) : "-"}</TableCell>
+                    <TableCell className="text-right tabular">{p.inventory?.track ? p.inventory.stock : <span className="text-xs text-muted-foreground">-</span>}</TableCell>
                     <TableCell>{st === "low" ? <StatusBadge status="low_stock" label="Low stock" /> : <StatusBadge status={p.availability} />}</TableCell>
                     <TableCell><StatusBadge status={p.status} /></TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{fmtDate(p.updatedAt)}</TableCell>

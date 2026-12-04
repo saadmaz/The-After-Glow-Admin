@@ -1,6 +1,6 @@
 /**
  * Link validation for admin-authored content (CTAs, navigation, rich text links).
- * Only site-relative paths, https/http, mailto, tel and in-page anchors are allowed — never
+ * Only site-relative paths, https/http, mailto, tel and in-page anchors are allowed, never
  * `javascript:`, `data:` or protocol-relative `//host` URLs.
  */
 export function isSafeHref(href: string): boolean {

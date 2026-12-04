@@ -47,7 +47,7 @@ function SettingsPage() {
           </>
         }
       />
-      {!pub.exists && <p className="mb-4 rounded-md bg-warning/10 p-3 text-sm text-warning">Settings haven't been saved yet — the values below are the current storefront defaults.</p>}
+      {!pub.exists && <p className="mb-4 rounded-md bg-warning/10 p-3 text-sm text-warning">Settings haven't been saved yet: the values below are the current storefront defaults.</p>}
       <div className="space-y-6">
         <PublicForm key={String(pub.dataUpdatedAt)} initial={pub.settings!} />
         <PrivateForm key={String(priv.dataUpdatedAt)} initial={priv.settings!} />
@@ -85,9 +85,9 @@ function PublicForm({ initial }: { initial: PublicSettings }) {
           <ImageField label="Logo" value={b.logo} onChange={(v) => setB({ logo: v })} folder="brand" entityId="logo" aspect="aspect-[3/2]" />
         </div>
       </Section>
-      <Section title="Currency" description="Prices are stored in whole Sri Lankan Rupees. The data model carries a currency code so more currencies can be added later — no automatic conversion is applied.">
+      <Section title="Currency" description="Prices are stored in whole Sri Lankan Rupees. The data model carries a currency code so more currencies can be added later: no automatic conversion is applied.">
         <FormGrid>
-          <Field label="Currency">{(id) => <Input id={id} value="LKR — Sri Lankan Rupee" disabled />}</Field>
+          <Field label="Currency">{(id) => <Input id={id} value="LKR (Sri Lankan Rupee)" disabled />}</Field>
           <TextField label="Display symbol" value={s.currency.symbol} onChange={(v) => setS((x) => ({ ...x, currency: { ...x.currency, symbol: v } }))} maxLength={8} />
         </FormGrid>
       </Section>

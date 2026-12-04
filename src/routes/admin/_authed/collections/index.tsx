@@ -59,7 +59,7 @@ function CollectionsPage() {
                     <TableCell className="text-xs text-muted-foreground">
                       {r.publishAt ? `From ${fmtDate(r.publishAt, true)}` : ""}
                       {r.unpublishAt ? ` · until ${fmtDate(r.unpublishAt, true)}` : ""}
-                      {!r.publishAt && !r.unpublishAt && "—"}
+                      {!r.publishAt && !r.unpublishAt && "-"}
                     </TableCell>
                     <TableCell><StatusBadge status={c.status} /></TableCell>
                   </TableRow>

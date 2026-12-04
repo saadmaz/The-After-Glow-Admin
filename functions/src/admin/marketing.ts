@@ -56,7 +56,7 @@ const saveDiscount = action("promotions.write", discountInput, async (input, ctx
   };
   const batch = db.batch();
   batch.set(ref, doc, { merge: true });
-  // Public mirror carries only what the storefront needs to advertise the promotion — never usage data.
+  // Public mirror carries only what the storefront needs to advertise the promotion, never usage data.
   const pubRef = col.promotionsPublic().doc(input.code);
   if (input.showOnStorefront && input.active && (input.endAt == null || input.endAt > Date.now())) {
     batch.set(pubRef, {
@@ -115,7 +115,7 @@ const setSubscriberStatus = action("newsletter.manage", newsletterStatusInput, a
   if (!snap.exists) throw fail.notFound("Subscriber");
   if (input.status === "subscribed" && snap.get("status") === "unsubscribed") {
     // Re-subscribing needs fresh consent from the person, not an admin toggle.
-    throw fail.conflict("Someone who unsubscribed must sign up again themselves — admins can't re-subscribe them.");
+    throw fail.conflict("Someone who unsubscribed must sign up again themselves: admins can't re-subscribe them.");
   }
   await ref.update({ status: input.status, updatedAt: FieldValue.serverTimestamp(), unsubscribedAt: input.status === "unsubscribed" ? FieldValue.serverTimestamp() : null });
   await audit(ctx, { action: "newsletter.status_changed", targetType: "subscriber", targetId: input.id, summary: `Subscriber set to ${input.status}` });

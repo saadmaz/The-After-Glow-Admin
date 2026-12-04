@@ -120,7 +120,7 @@ function NewsletterPage() {
                     {s.unsubscribedAt && <p className="mt-0.5 text-xs text-muted-foreground">{fmtDate(s.unsubscribedAt)}</p>}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {s.consent?.given ? `Opted in via ${humanize(s.consent.source ?? "form")}` : "—"}
+                    {s.consent?.given ? `Opted in via ${humanize(s.consent.source ?? "form")}` : "-"}
                     {s.consent?.at && <> · {fmtDate(s.consent.at, true)}</>}
                   </TableCell>
                   <TableCell className="text-right">

@@ -95,7 +95,7 @@ const adjust = action("inventory.adjust", inventoryAdjustInput, async (input, ct
       if (!v) throw fail.notFound("Variant");
       current = Number(v.stock ?? 0);
     } else {
-      if (p.data["hasVariants"]) throw fail.invalid("This product has variants — adjust a specific variant.");
+      if (p.data["hasVariants"]) throw fail.invalid("This product has variants: adjust a specific variant.");
       current = Number((p.data["inventory"] as Doc | undefined)?.["stock"] ?? 0);
     }
     const delta = input.mode === "set" ? input.amount - current : input.amount;
@@ -104,7 +104,7 @@ const adjust = action("inventory.adjust", inventoryAdjustInput, async (input, ct
     applyStockChanges(tx, products, [{ productId: input.productId, variantId: input.variantId, delta, reason: input.reason, note: input.note, orderId: null }], { id: ctx.uid, role: ctx.role });
     auditTx(tx, ctx, {
       action: "inventory.adjusted", targetType: "product", targetId: input.productId,
-      summary: `Stock ${current} → ${current + delta} (${delta > 0 ? "+" : ""}${delta}) for ${p.data["name"]}${input.variantId ? ` / ${input.variantId}` : ""} — ${input.reason}`,
+      summary: `Stock ${current} → ${current + delta} (${delta > 0 ? "+" : ""}${delta}) for ${p.data["name"]}${input.variantId ? ` / ${input.variantId}` : ""}: ${input.reason}`,
     });
     return { previous: current, next: current + delta };
   });

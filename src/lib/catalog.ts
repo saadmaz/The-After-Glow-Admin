@@ -16,7 +16,7 @@ export type Category = {
   status: "active" | "archived";
 };
 
-/** All categories (small, bounded set) — shared by products, collections, promotions, gift boxes. */
+/** All categories (small, bounded set): shared by products, collections, promotions, gift boxes. */
 export function useCategories() {
   return useList<Category>(["categories", "all"], query(collection(db, "categories"), orderBy("displayOrder"), limit(300)));
 }
