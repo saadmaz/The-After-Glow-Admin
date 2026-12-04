@@ -64,7 +64,7 @@ function Dashboard() {
   const [custom, setCustom] = useState({ from: TZ_DAY(addDays(new Date(), -13)), to: TZ_DAY(new Date()) });
   const { from, to } = rangeDates(range, custom);
 
-  // ≤ 1 read per day in range — no order scans.
+  // ≤ 1 read per day in range: no order scans.
   const stats = useList<StatsDay>(["stats", from, to], query(collection(db, "stats", "daily", "days"), where("date", ">=", from), where("date", "<=", to), orderBy("date"), limit(400)));
 
   const totals = useMemo(() => {
@@ -163,7 +163,7 @@ function Dashboard() {
             <PipelineTile label="Dispatched / out for delivery" value={(counts.dispatched.data ?? 0) + (counts.out_for_delivery.data ?? 0)} to="dispatched" />
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
-            Unpaid COD value in open orders: <strong className="text-foreground tabular">{unpaid.isLoading ? "…" : formatLKR(unpaid.data ?? 0)}</strong> — this is not revenue until delivered.
+            Unpaid COD value in open orders: <strong className="text-foreground tabular">{unpaid.isLoading ? "…" : formatLKR(unpaid.data ?? 0)}</strong>, which is not revenue until delivered.
           </p>
         </Section>
       )}

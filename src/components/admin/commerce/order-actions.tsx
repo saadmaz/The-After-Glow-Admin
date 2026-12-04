@@ -34,7 +34,7 @@ export function useOrderStatus(orderId: string) {
 export function StatusTransitionButtons({ orderId, orderNumber, status, size = "sm" }: { orderId: string; orderNumber: string; status: OrderStatus; size?: "sm" | "default" }) {
   const mutate = useOrderStatus(orderId);
   const next = ORDER_TRANSITIONS[status];
-  if (next.length === 0) return <p className="text-sm text-muted-foreground">This order is closed — no further status changes.</p>;
+  if (next.length === 0) return <p className="text-sm text-muted-foreground">This order is closed: no further status changes.</p>;
   return (
     <Can perm="orders.update" fallback={<p className="text-sm text-muted-foreground">You can view this order but not change it.</p>}>
       <div className="flex flex-wrap gap-2">

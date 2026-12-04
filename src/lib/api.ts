@@ -46,7 +46,7 @@ const FRIENDLY: Record<string, string> = {
   "storage/canceled": "Upload cancelled.",
 };
 
-/** Converts Firebase errors into messages an admin can act on — never raw stack traces. */
+/** Converts Firebase errors into messages an admin can act on, never raw stack traces. */
 export function errorMessage(e: unknown): string {
   const err = e as { code?: string; message?: string };
   const code = err?.code ?? "";

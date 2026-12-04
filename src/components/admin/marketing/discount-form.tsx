@@ -96,7 +96,7 @@ export function DiscountForm({ initial, existing }: { initial: DiscountInput; ex
               {existing.usageLimit != null && ` of ${existing.usageLimit}`} time(s)
             </span>
           ) : (
-            "Final discounts are always validated on the server at checkout — the storefront can't decide the amount."
+            "Final discounts are always validated on the server at checkout: the storefront can't decide the amount."
           )
         }
         actions={
@@ -105,7 +105,7 @@ export function DiscountForm({ initial, existing }: { initial: DiscountInput; ex
               {!d.isNew && (
                 <ConfirmAction
                   title={`Delete ${d.code}?`}
-                  description="Codes that have already been used can't be deleted — deactivate them instead."
+                  description="Codes that have already been used can't be deleted: deactivate them instead."
                   confirmLabel="Delete"
                   destructive
                   onConfirm={async () => {
@@ -163,7 +163,7 @@ export function DiscountForm({ initial, existing }: { initial: DiscountInput; ex
                   value={d.kind}
                   onChange={(v) => setD((x) => ({ ...x, kind: v, bundleMinItems: v === "bundle" ? (x.bundleMinItems ?? 3) : null }))}
                   options={[{ value: "standard", label: "Standard" }, { value: "bundle", label: "Bundle (needs several eligible items)" }]}
-                  hint={d.kind === "bundle" ? "Bundles apply when the bag holds at least the minimum number of different eligible items — this is how the routine builder's 10% bundle works when set to automatic." : undefined}
+                  hint={d.kind === "bundle" ? "Bundles apply when the bag holds at least the minimum number of different eligible items: this is how the routine builder's 10% bundle works when set to automatic." : undefined}
                 />
                 {d.kind === "bundle" && <NumberField label="Minimum different items" value={d.bundleMinItems} min={2} max={20} onChange={(v) => set("bundleMinItems", v ?? 2)} error={errors["bundleMinItems"]} />}
               </FormGrid>
@@ -195,7 +195,7 @@ export function DiscountForm({ initial, existing }: { initial: DiscountInput; ex
           <Section title="Availability">
             <div className="space-y-3">
               <SwitchField label="Active" checked={d.active} onChange={(v) => set("active", v)} />
-              <SwitchField label="Apply automatically" description="No code needed — applied at checkout when the bag qualifies. Only one discount applies per order (the larger one)." checked={d.automatic} onChange={(v) => set("automatic", v)} />
+              <SwitchField label="Apply automatically" description="No code needed: applied at checkout when the bag qualifies. Only one discount applies per order (the larger one)." checked={d.automatic} onChange={(v) => set("automatic", v)} />
               <DateTimeField label="Starts" value={d.startAt} onChange={(v) => set("startAt", v)} hint="Empty = immediately." />
               <DateTimeField label="Ends" value={d.endAt} onChange={(v) => set("endAt", v)} error={errors["endAt"]} hint="Empty = no end date." />
             </div>

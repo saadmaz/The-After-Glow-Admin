@@ -47,7 +47,7 @@ function GiftBoxesPage() {
     <div>
       <PageHeader
         title="Gift Boxes"
-        description="Packaging options for the gift builder. Prices here are the only source — the storefront and checkout read them from here."
+        description="Packaging options for the gift builder. Prices here are the only source: the storefront and checkout read them from here."
         actions={
           <Can perm="catalog.write">
             <Button onClick={() => setEditing(empty())}>
@@ -73,7 +73,7 @@ function GiftBoxesPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-medium">{g.name}</p>
-                    <p className="text-xs text-muted-foreground">{g.finish || "—"}</p>
+                    <p className="text-xs text-muted-foreground">{g.finish || "-"}</p>
                   </div>
                   <StatusBadge status={g.active ? "active" : "inactive"} />
                 </div>

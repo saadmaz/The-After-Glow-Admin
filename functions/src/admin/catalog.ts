@@ -32,7 +32,7 @@ const saveProduct = action("catalog.write", productInput, async (input, ctx) => 
     // Editing a live product changes the storefront immediately, so it needs publish rights.
     if (prev?.["status"] === "published") assertPerm(ctx, "catalog.publish");
 
-    // Stock is never set from the product form after creation — only via inventory.adjust.
+    // Stock is never set from the product form after creation, only via inventory.adjust.
     const prevVariants = new Map(
       ((prev?.["variants"] as Doc[] | undefined) ?? []).map((v) => [String(v["id"]), v] as const),
     );
@@ -93,7 +93,7 @@ const saveProduct = action("catalog.write", productInput, async (input, ctx) => 
       Object.assign(doc, { status: "draft", createdAt: FieldValue.serverTimestamp(), publishedAt: null, publishedBy: null });
     } else if (prev?.["status"] === "published") {
       const problems = publishProblems(doc);
-      if (problems.length) throw fail.conflict(`This product is live. To save, ${problems.join(", ")} — or unpublish it first.`);
+      if (problems.length) throw fail.conflict(`This product is live. To save, ${problems.join(", ")}, or unpublish it first.`);
     }
     tx.set(ref, doc, { merge: !input.isNew });
 
@@ -158,7 +158,7 @@ const setProductStatus = action("catalog.write", productStatusInput, async (inpu
     changed++;
   }
   await batch.commit();
-  if (errors.length && changed === 0) throw fail.conflict(`Couldn't change status — ${errors.join("; ")}`);
+  if (errors.length && changed === 0) throw fail.conflict(`Couldn't change status: ${errors.join("; ")}`);
   return { changed, errors };
 });
 
@@ -171,7 +171,7 @@ const saveCategory = action("catalog.write", categoryInput, async (input, ctx) =
     if (input.parentId === input.id) throw fail.invalid("A category can't be its own parent.");
     const parent = await col.categories().doc(input.parentId).get();
     if (!parent.exists) throw fail.invalid("Parent category not found.");
-    if (parent.get("parentId")) throw fail.invalid("Categories can be nested one level deep — choose a top-level parent.");
+    if (parent.get("parentId")) throw fail.invalid("Categories can be nested one level deep: choose a top-level parent.");
     const children = await col.categories().where("parentId", "==", input.id).limit(1).get();
     if (!children.empty) throw fail.invalid("This category has sub-categories, so it must stay top-level.");
   }

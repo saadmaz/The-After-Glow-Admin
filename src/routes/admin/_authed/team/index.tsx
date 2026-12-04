@@ -79,7 +79,7 @@ function LinkDialog({ title, link, onClose, children }: { title: string; link: s
         </DialogHeader>
         {children}
         <p className="text-sm text-muted-foreground">
-          Send this one-time link privately (e.g. WhatsApp direct message). It lets the person set their password. Don't post it in group chats — anyone with the link can set the password.
+          Send this one-time link privately (e.g. WhatsApp direct message). It lets the person set their password. Don't post it in group chats: anyone with the link can set the password.
         </p>
         <div className="flex gap-2">
           <input readOnly value={link} className="h-9 min-w-0 flex-1 rounded-md border bg-muted px-2 font-mono text-xs" onFocus={(e) => e.target.select()} aria-label="Password setup link" />
@@ -90,7 +90,7 @@ function LinkDialog({ title, link, onClose, children }: { title: string; link: s
                 await navigator.clipboard.writeText(link);
                 setCopied(true);
               } catch {
-                toast.error("Couldn't copy — select the link and copy it manually.");
+                toast.error("Couldn't copy: select the link and copy it manually.");
               }
             }}
           >
@@ -159,7 +159,7 @@ function Members() {
   const me = useSession();
   const list = useList<AdminUserDoc>(["adminUsers", "all"], query(collection(db, "adminUsers"), orderBy("email"), limit(200)));
   const [link, setLink] = useState<{ email: string; link: string } | null>(null);
-  const setRole = useAdminAction<{ uid: string; role: Role }>("team.setRole", { success: "Role updated — it applies at their next action", invalidate: [["adminUsers"]] });
+  const setRole = useAdminAction<{ uid: string; role: Role }>("team.setRole", { success: "Role updated: it applies at their next action", invalidate: [["adminUsers"]] });
   const setDisabled = useAdminAction<{ uid: string; disabled: boolean }>("team.setDisabled", { success: "Access updated", invalidate: [["adminUsers"]] });
   const reset = useAdminAction<{ uid: string }, { link: string }>("team.resetLink", { success: false });
 
@@ -189,7 +189,7 @@ function Members() {
                 <TableRow key={u.id}>
                   <TableCell>
                     <p className="font-medium">
-                      {u.displayName || "—"} {self && <span className="text-xs text-muted-foreground">(you)</span>}
+                      {u.displayName || "-"} {self && <span className="text-xs text-muted-foreground">(you)</span>}
                     </p>
                     <p className="text-xs text-muted-foreground">{u.email}</p>
                   </TableCell>
@@ -366,5 +366,5 @@ function AuditLog() {
 
 function short(v: unknown) {
   const s = typeof v === "string" ? v : JSON.stringify(v);
-  return s && s.length > 80 ? `${s.slice(0, 77)}…` : (s ?? "—");
+  return s && s.length > 80 ? `${s.slice(0, 77)}…` : (s ?? "-");
 }

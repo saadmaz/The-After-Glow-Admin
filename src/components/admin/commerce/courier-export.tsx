@@ -53,7 +53,7 @@ export function CourierExportDialog({ open, onOpenChange, orderIds, onDone }: { 
             <SelectField label="Courier" value={templateId} onChange={setTemplateId} options={templates.map((t) => ({ value: t.id, label: t.name }))} />
             {template && (
               <p className="text-xs text-muted-foreground">
-                Columns: {template.columns.map((c) => c.header).join(", ")}. Templates are configured in Business Settings — check them against the courier's current upload format.
+                Columns: {template.columns.map((c) => c.header).join(", ")}. Templates are configured in Business Settings: check them against the courier's current upload format.
               </p>
             )}
             <div className="flex items-center gap-2">

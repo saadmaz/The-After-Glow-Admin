@@ -4,15 +4,15 @@ Legend: ✅ done in this repo · 🟡 done here· ⏳ not started
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 0 — Audit | Repo audit, data mapping, architecture, security model | ✅ |
-| 1 — Foundation | Vite SPA, `/admin` routing, Firebase Auth, custom-claim RBAC, layout, sidebar, dashboard, `admin` dispatcher, audit log, rules | ✅ |
-| 2 — Catalogue | Products (conditional skincare/fragrance sections, variants, publishing), categories, collections, media library, inventory with movement history | ✅ |
-| 3 — Content | Homepage manager (hero, sections, ordering, preview, publish), banners with scheduling, pages + Our Story, navigation, journal with TipTap editor and scheduling | ✅ / 🟡 |
-| 4 — Commerce | Orders list and detail, state machine, COD queue, internal notes, courier and delivery-date editing, courier CSV exports, customers. Storefront callables, including public order tracking and rate limiting | ✅ / 🟡 |
-| 5 — Marketing | Reviews moderation, promotions (incl. automatic 10 % bundle), gift boxes, newsletter | ✅ / 🟡 |
-| 6 — Configuration | Business, delivery and checkout settings (including max quantity per item); team and permissions; Activity Log viewer | ✅ |
-| 7 — Hardening | Unit tests (domain logic), rules tests, Cloud Function and Worker integration tests, a browser smoke test, lint, the security review and the deployment guide | ✅ (see [ADMIN_TESTING_REPORT.md](ADMIN_TESTING_REPORT.md)) |
-| 8 — Cloudflare, free plan | Admin backend on a Cloudflare Worker, media in R2, cron for scheduled publishing | ✅ |
+| 0: Audit | Repo audit, data mapping, architecture, security model | ✅ |
+| 1: Foundation | Vite SPA, `/admin` routing, Firebase Auth, custom-claim RBAC, layout, sidebar, dashboard, `admin` dispatcher, audit log, rules | ✅ |
+| 2: Catalogue | Products (conditional skincare/fragrance sections, variants, publishing), categories, collections, media library, inventory with movement history | ✅ |
+| 3: Content | Homepage manager (hero, sections, ordering, preview, publish), banners with scheduling, pages + Our Story, navigation, journal with TipTap editor and scheduling | ✅ / 🟡 |
+| 4: Commerce | Orders list and detail, state machine, COD queue, internal notes, courier and delivery-date editing, courier CSV exports, customers. Storefront callables, including public order tracking and rate limiting | ✅ / 🟡 |
+| 5: Marketing | Reviews moderation, promotions (incl. automatic 10 % bundle), gift boxes, newsletter | ✅ / 🟡 |
+| 6: Configuration | Business, delivery and checkout settings (including max quantity per item); team and permissions; Activity Log viewer | ✅ |
+| 7: Hardening | Unit tests (domain logic), rules tests, Cloud Function and Worker integration tests, a browser smoke test, lint, the security review and the deployment guide | ✅ (see [ADMIN_TESTING_REPORT.md](ADMIN_TESTING_REPORT.md)) |
+| 8: Cloudflare, free plan | Admin backend on a Cloudflare Worker, media in R2, cron for scheduled publishing | ✅ |
 
 ## Order of work inside each phase
 

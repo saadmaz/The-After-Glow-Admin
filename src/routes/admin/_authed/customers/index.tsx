@@ -66,7 +66,7 @@ function CustomersPage() {
                     <Link to="/admin/customers/$id" params={{ id: c.id }} className="font-medium hover:text-primary">{c.name}</Link>
                     {c.uid && <span className="ml-2 text-[11px] text-muted-foreground">Account</span>}
                   </TableCell>
-                  <TableCell className="text-sm">{c.email ?? "—"}</TableCell>
+                  <TableCell className="text-sm">{c.email ?? "-"}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{c.phone}</TableCell>
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{fmtDate(c.createdAt)}</TableCell>
                   <TableCell className="text-right tabular">{c.orderCount ?? 0}</TableCell>

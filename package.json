@@ -12,9 +12,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-afterglow \"vitest run --config vitest.rules.config.ts\"",
-    "test:functions": "firebase emulators:exec --only firestore,auth --project demo-afterglow \"vitest run --config vitest.functions.config.ts\"",
-    "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-afterglow --import=.emulator-data --export-on-exit=.emulator-data",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-afterglow \"vitest run --config vitest.rules.config.ts\"",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-afterglow --import=.emulator-data --export-on-exit=.emulator-data",
     "bootstrap:admin": "tsx scripts/bootstrap-super-admin.ts",
     "test:worker": "firebase emulators:exec --only firestore,auth --project demo-afterglow \"vitest run --config vitest.worker.config.ts\""
   },

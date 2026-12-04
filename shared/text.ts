@@ -61,7 +61,7 @@ export function searchQueryToken(q: string): string | null {
 }
 
 export function formatLKR(n: number | null | undefined): string {
-  if (n == null) return "—";
+  if (n == null) return "-";
   return `LKR ${n.toLocaleString("en-US")}`;
 }
 

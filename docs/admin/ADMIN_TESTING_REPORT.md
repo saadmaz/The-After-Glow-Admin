@@ -128,7 +128,7 @@ The first run froze the tab on sign-out ("Maximum update depth exceeded"). This 
 ### 3.2 Emulator note: "Could not reach Cloud Firestore backend"
 
 During many rapid **full-page** reloads (`page.goto` for every route), one page (`/admin/settings`) showed
-"Couldn't load this — you're offline or the database is unreachable". The console logged
+"Couldn't load this: you're offline or the database is unreachable". The console logged
 `Could not reach Cloud Firestore backend`.
 
 * **Why:** the Firestore emulator serves over plain HTTP/1.1. Browsers allow only 6 connections per host on

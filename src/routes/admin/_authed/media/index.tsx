@@ -178,7 +178,7 @@ function AssetDialog({ asset, onClose }: { asset: WithId<MediaDoc>; onClose: () 
             <dl className="grid grid-cols-2 gap-2 text-xs">
               <div><dt className="text-muted-foreground">Type</dt><dd>{asset.contentType}</dd></div>
               <div><dt className="text-muted-foreground">Size</dt><dd>{formatBytes(asset.size)}</dd></div>
-              <div><dt className="text-muted-foreground">Dimensions</dt><dd>{asset.width && asset.height ? `${asset.width}×${asset.height}` : "—"}</dd></div>
+              <div><dt className="text-muted-foreground">Dimensions</dt><dd>{asset.width && asset.height ? `${asset.width}×${asset.height}` : "-"}</dd></div>
               <div><dt className="text-muted-foreground">Uploaded</dt><dd>{fmtDate(asset.createdAt, true)}</dd></div>
             </dl>
             <p className="break-all rounded bg-muted px-2 py-1 font-mono text-[11px]">{asset.path}</p>
@@ -215,7 +215,7 @@ function AssetDialog({ asset, onClose }: { asset: WithId<MediaDoc>; onClose: () 
               </Button>
               {usage && (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {usage.length ? <>Used by: {usage.join(", ")}</> : "Not used by any content — safe to delete."}
+                  {usage.length ? <>Used by: {usage.join(", ")}</> : "Not used by any content: safe to delete."}
                 </p>
               )}
             </div>

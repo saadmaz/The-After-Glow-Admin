@@ -49,7 +49,7 @@ function DeliveryForm({ initial, exists }: { initial: PublicSettings; exists: bo
     <div>
       <PageHeader
         title="Delivery Settings"
-        description="The storefront's free-delivery progress bar and delivery messaging read these values. At checkout the server recalculates the delivery fee from these settings — the customer's browser never decides it."
+        description="The storefront's free-delivery progress bar and delivery messaging read these values. At checkout the server recalculates the delivery fee from these settings: the customer's browser never decides it."
         actions={
           canManage && (
             <>
@@ -71,7 +71,7 @@ function DeliveryForm({ initial, exists }: { initial: PublicSettings; exists: bo
           )
         }
       />
-      {!exists && <p className="mb-4 rounded-md bg-warning/10 p-3 text-sm text-warning">Settings haven't been saved yet — these are the storefront's current defaults (free over LKR 15,000, otherwise LKR 400).</p>}
+      {!exists && <p className="mb-4 rounded-md bg-warning/10 p-3 text-sm text-warning">Settings haven't been saved yet: these are the storefront's current defaults (free over LKR 15,000, otherwise LKR 400).</p>}
       <fieldset disabled={!canManage} className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
           <Section title="Islandwide delivery">

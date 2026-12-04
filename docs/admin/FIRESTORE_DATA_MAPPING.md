@@ -20,7 +20,7 @@ Conventions:
 
 Legend: **R** = who may read via rules. All writes come from Cloud Functions; clients can't write anything.
 
-### `products/{productId}` — R: public if `status=="published"`; `catalog.read` or `inventory.read`
+### `products/{productId}` (R: public if `status=="published"`; `catalog.read` or `inventory.read`)
 
 ```ts
 {
@@ -66,11 +66,11 @@ Legend: **R** = who may read via rules. All writes come from Cloud Functions; cl
 * Stock is never set from the product form after creation. It only changes through `inventory.adjust`, orders,
   cancellations and returns, and each change writes an `inventoryMovements` entry.
 
-### `categories/{slug}` — R: public if `status=="active"`
+### `categories/{slug}` (R: public if `status=="active"`)
 
 `{ name, slug, parentId|null, description, image|null, banner|null, displayOrder, productType|null, status: "active"|"archived", createdAt, updatedAt }`
 
-### `collections/{slug}` — R: public if `status=="published"`
+### `collections/{slug}` (R: public if `status=="published"`)
 
 `{ name, slug, description, banner|null, productIds: string[] (≤200, ordered), displayOrder, featured, status: "draft"|"scheduled"|"published"|"archived", publishAt|null, unpublishAt|null, ... }`
 
@@ -78,7 +78,7 @@ The ids `new`, `bestsellers` and `offers` (`VIRTUAL_COLLECTION_IDS`) are reserve
 product flags without reading a collection document, so a new collection can't use them. A homepage `collection`
 section may point at them.
 
-### `orders/{orderId}` — R: `orders.read`; signed-in customers may read their own (`customerUid == auth.uid`)
+### `orders/{orderId}` (R: `orders.read`; signed-in customers may read their own (`customerUid == auth.uid`))
 
 ```ts
 {
@@ -112,22 +112,22 @@ Subcollections (admin read only, written only by functions):
 `stockDeducted` records whether that line took stock when the order was placed. Cancellations and returns put
 stock back only for those lines.
 
-### `orderRequests/{idempotencyKey}` — no client access
+### `orderRequests/{idempotencyKey}`: no client access
 
 `{ orderId, orderNumber, total, createdAt }`. Makes `placeOrder` idempotent: a retried submit returns the
 original order instead of creating a duplicate.
 
-### `customers/{customerId}` — R: `customers.read`
+### `customers/{customerId}` (R: `customers.read`)
 
 ID is the Firebase Auth uid for registered customers, otherwise `p_<normalised phone>` (guest COD checkout).
 
 `{ name, email, phone, phoneNormalized, uid|null, addresses: {address, city, district}[] (≤5), orderCount, totalSpent (delivered only), lastOrderAt, searchTokens, createdAt, updatedAt }`
 
-### `inventoryMovements/{id}` — R: `inventory.read`
+### `inventoryMovements/{id}` (R: `inventory.read`)
 
 `{ productId, productName, variantId|null, variantLabel|null, previous, next, delta, reason: "received"|"damaged"|"correction"|"order"|"order_cancelled"|"return", note|null, orderId|null, actorId, actorRole, createdAt }`
 
-### `reviews/{id}` — R: public if `status=="approved"`; `reviews.read`
+### `reviews/{id}` (R: public if `status=="approved"`; `reviews.read`)
 
 `{ productId, productName, customerId|null, customerName, rating 1–5, title, body, images[] (≤4), verifiedPurchase (server-computed), orderId|null, status: "pending"|"approved"|"rejected"|"flagged"|"removed", createdAt, moderatedAt|null, moderatedBy|null }`
 
@@ -136,7 +136,7 @@ Subcollection `reviews/{id}/moderation/{id}`: `{ from, to, reason, actorId, crea
 `verifiedPurchase` is true only when the reviewer supplies an order number and phone that match a **delivered**
 order containing that product.
 
-### `journalArticles/{slug}` — R: public if `status=="published"`
+### `journalArticles/{slug}` (R: public if `status=="published"`)
 
 `{ title, slug, subtitle, featuredImage|null, author, category, tags[] (≤15), content (TipTap JSON, sanitised), readingMinutes, relatedProductIds[] (≤8), relatedArticleIds[] (≤6), seo: { title, description, canonicalUrl|null }, status: "draft"|"scheduled"|"published"|"archived", publishAt|null, publishedAt|null, publishedBy|null, mediaPaths, searchTokens, createdAt, updatedAt, updatedBy }`
 
@@ -160,14 +160,14 @@ Drafts carry `draftVersion`, `publishedVersion`, `hasUnpublishedChanges`, `updat
 Published docs carry `version`, `publishedAt`, `publishedBy` and `mediaPaths`. Each publish also writes a snapshot
 to `contentVersions/{key}/versions/{n}` (admin only).
 
-### `banners/{id}` — R: public if `status=="active"`
+### `banners/{id}` (R: public if `status=="active"`)
 
 `{ title, description, image|null, mobileImage|null, cta: {label, href}|null, placement: "announcement"|"home"|"shop", startAt|null, endAt|null, status: "draft"|"active"|"inactive"|"expired", displayOrder, mediaPaths }`
 
 The scheduler sets `status: "expired"` once `endAt` has passed. The storefront should still filter by
 `startAt`/`endAt`, because the scheduler runs every 15 minutes.
 
-### `discounts/{CODE}` — R: `promotions.read` (never public)
+### `discounts/{CODE}` (R: `promotions.read` (never public))
 
 `{ code, description, type: "percent"|"fixed", value, kind: "standard"|"bundle", bundleMinItems|null, eligibleProductIds[] (≤200), eligibleCategoryIds[] (≤50), eligibleCollectionIds[] (≤50), minOrderValue, automatic, active, startAt|null, endAt|null, usageLimit|null, perCustomerLimit|null, usageCount, showOnStorefront, publicLabel|null, createdAt, updatedAt }`
 
@@ -183,31 +183,31 @@ Subcollection `discounts/{code}/redemptions/{customerId}`: `{ count, lastOrderId
 hasn't ended. It holds `{ label, type, value, kind, bundleMinItems, minOrderValue, automatic, code (null for
 automatic), startAt, endAt, eligible*Ids }`. Usage counts and limits are never exposed.
 
-### `giftBoxes/{id}` — R: public if `active`
+### `giftBoxes/{id}` (R: public if `active`)
 
 `{ name, finish, description, image|null, price, eligibleCategoryIds[], eligibleProductIds[], messageCardOptions[] (≤10), allowCustomMessage, active, displayOrder }`
 
-### `newsletterSubscribers/{sha256(email)}` — R: `newsletter.read`
+### `newsletterSubscribers/{sha256(email)}` (R: `newsletter.read`)
 
 `{ email, status: "subscribed"|"unsubscribed", consent: { given: true, text|null, source, at }, searchTokens, createdAt, updatedAt, unsubscribedAt|null }`
 
 Only created by `subscribeNewsletter`, which needs explicit opt-in. Orders never subscribe customers, and an
 admin can unsubscribe someone but cannot subscribe them.
 
-### `media/{id}` — R: `media.read`
+### `media/{id}` (R: `media.read`)
 
 `{ path, url, folder, contentType, size, width|null, height|null, label, alt, uploadedBy, createdAt }`
 
-### `settings/public` — R: public
+### `settings/public` (R: public)
 
 `{ business: { name, logo|null, email, phone, whatsapp, address, social: {instagram,facebook,tiktok} }, currency: { code: "LKR", symbol }, delivery: { enabled, freeThreshold|null, defaultFee, districtFees: Record<district,number>, cityFees: Record<city,number>, estimatedMessage }, checkout: { codEnabled, requireEmail, requireDistrict, instructions, successMessage, maxQtyPerItem } }`
 
-### `settings/private` — R: `settings.read` or `orders.export`
+### `settings/private` (R: `settings.read` or `orders.export`)
 
 `{ couriers: CourierTemplate[] (≤10), notificationEmails[] (≤10) }`. Order managers can read it so they can
 export courier sheets.
 
-### `stats/daily/days/{yyyy-mm-dd}` — R: `dashboard.read`
+### `stats/daily/days/{yyyy-mm-dd}` (R: `dashboard.read`)
 
 `{ date, ordersPlaced, orderValue, newCustomers, cancelledCount, cancelledValue, deliveredCount, returnedCount, revenue, productUnits: Record<productId, number>, productRevenue: Record<productId, number>, categoryRevenue: Record<categoryId, number>, updatedAt }`
 
@@ -215,17 +215,17 @@ Maintained with `FieldValue.increment` inside the same transaction as the order 
 double-count. Dates use Asia/Colombo time. `revenue` counts COD cash collected (delivered orders) and is reversed
 on return.
 
-### `rateLimits/{sha256(bucket)}` — no client access
+### `rateLimits/{sha256(bucket)}`: no client access
 
 `{ hits: number[] (ms timestamps in the window), expiresAt }`. This is a sliding-window limiter for the public
 callables. Buckets contain hashed IPs, never raw ones. A Firestore TTL policy on `expiresAt` (declared in
 `firestore.indexes.json`) deletes old buckets.
 
-### `adminUsers/{uid}` — R: self, or `team.manage`
+### `adminUsers/{uid}` (R: self, or `team.manage`)
 
 `{ email, displayName, role, disabled, claimsVersion, createdAt, createdBy, updatedAt, lastLoginAt|null }`
 
-### `adminAuditLogs/{id}` — R: `audit.read` only. Never client-writable.
+### `adminAuditLogs/{id}` (R: `audit.read` only. Never client-writable.)
 
 `{ actorId, actorEmail, actorRole, action, targetType, targetId, summary, changes: Record<string, {from,to}> | null, createdAt }`
 

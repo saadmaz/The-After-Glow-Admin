@@ -106,7 +106,7 @@ export function ArticleForm({ initial, existing }: { initial: ArticleInput; exis
   const status = existing?.status ?? "draft";
   const readOnly = !can("content.write");
   const inv = [["journal"], ["doc", `journalArticles/${a.id}`]];
-  const save = useAdminAction<ArticleInput, { id: string }>("journal.save", { success: a.isNew ? "Article created as a draft" : status === "published" ? "Saved — the live article is updated" : "Draft saved", invalidate: inv });
+  const save = useAdminAction<ArticleInput, { id: string }>("journal.save", { success: a.isNew ? "Article created as a draft" : status === "published" ? "Saved: the live article is updated" : "Draft saved", invalidate: inv });
   const setStatus = useAdminAction<{ id: string; status: string; publishAt: number | null }>("journal.setStatus", { success: "Article status updated", invalidate: inv });
   const busy = save.isPending || setStatus.isPending;
   const set = <K extends keyof ArticleInput>(k: K, v: ArticleInput[K]) => setA((x) => ({ ...x, [k]: v }));

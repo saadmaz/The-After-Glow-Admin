@@ -90,7 +90,7 @@ export function Detail({ label, children }: { label: string; children: ReactNode
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm">{children || "—"}</dd>
+      <dd className="mt-0.5 text-sm">{children || "-"}</dd>
     </div>
   );
 }

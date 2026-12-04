@@ -92,7 +92,7 @@ function OrderDetail() {
                       {can("catalog.read") ? <Link to="/admin/products/$id/edit" params={{ id: i.productId }} className="hover:text-primary">{i.name}</Link> : i.name}
                       {i.variantLabel && <span className="block text-xs text-muted-foreground">{i.variantLabel}</span>}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{i.sku ?? "—"}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{i.sku ?? "-"}</TableCell>
                     <TableCell className="text-right tabular">{formatLKR(i.unitPrice)}</TableCell>
                     <TableCell className="text-right tabular">{i.qty}</TableCell>
                     <TableCell className="text-right tabular">{formatLKR(i.lineTotal)}</TableCell>
@@ -102,7 +102,7 @@ function OrderDetail() {
               <TableFooter className="bg-transparent">
                 <SumRow label="Subtotal" value={p.subtotal} />
                 {p.discountTotal > 0 && <SumRow label={`Discount${o.discount ? ` (${o.discount.code})` : ""}`} value={-p.discountTotal} />}
-                {p.giftBoxFee > 0 && <SumRow label={`Gift box${o.giftBox ? ` — ${o.giftBox.name}` : ""}`} value={p.giftBoxFee} />}
+                {p.giftBoxFee > 0 && <SumRow label={`Gift box${o.giftBox ? ` (${o.giftBox.name})` : ""}`} value={p.giftBoxFee} />}
                 <SumRow label="Delivery" value={p.deliveryFee} free={p.deliveryFee === 0} />
                 <SumRow label="Total" value={p.total} strong />
               </TableFooter>

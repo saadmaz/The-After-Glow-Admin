@@ -4,7 +4,7 @@ import type { Permission } from "@shared/permissions";
 import { useAuth } from "@/lib/auth";
 
 /**
- * Route-level permission gate. UX only — Firestore rules and the `admin` function enforce the same
+ * Route-level permission gate. UX only: Firestore rules and the `admin` function enforce the same
  * permission server-side.
  */
 export function RequirePerm({ perm, children }: { perm: Permission; children: ReactNode }) {

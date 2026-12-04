@@ -108,7 +108,7 @@ function PageEditor({ pageKey }: { pageKey: PageKey }) {
       </fieldset>
       <Dialog open={preview} onOpenChange={setPreview}>
         <DialogContent className="max-w-4xl">
-          <DialogHeader><DialogTitle>{PAGE_NAMES[pageKey]} — preview</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{PAGE_NAMES[pageKey]} preview</DialogTitle></DialogHeader>
           <PreviewFrame>
             <article className="mx-auto max-w-2xl px-6 py-10">
               <h1 className="font-serif text-5xl">{page.title}</h1>

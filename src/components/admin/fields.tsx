@@ -92,7 +92,7 @@ export function MoneyField(props: { label: string; value: number | null; onChang
             inputMode="numeric"
             className="pl-11 tabular"
             value={props.value ?? ""}
-            placeholder={props.nullable ? "—" : "0"}
+            placeholder={props.nullable ? "-" : "0"}
             onChange={(e) => {
               const raw = e.target.value.replace(/[^\d]/g, "");
               props.onChange(raw === "" ? (props.nullable ? null : 0) : Math.min(10_000_000, Number(raw)));

@@ -77,7 +77,7 @@ function targetLink(type: string, id: string) {
   }
 }
 
-const show = (v: unknown) => (v == null ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
+const show = (v: unknown) => (v == null ? "-" : typeof v === "object" ? JSON.stringify(v) : String(v));
 
 function AuditPage() {
   const search = Route.useSearch();
