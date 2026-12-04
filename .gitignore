@@ -10,6 +10,7 @@ coverage
 .env.*
 !.env.example
 !.env.development
+!.env.production
 
 # Credentials: never commit service-account keys (default download name is <project>-firebase-adminsdk-<id>.json)
 service-account*.json
