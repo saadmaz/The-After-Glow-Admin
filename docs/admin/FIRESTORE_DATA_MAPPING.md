@@ -221,8 +221,9 @@ Keys: `homepage`, `navigation`, `page_our-story`, `page_about`, `page_contact`, 
 
 * `homepage`: `{ hero: HeroSlide[] (≤5), sections: HomeSection[] (≤15) }`. See `heroSlide` and `homeSection` in
   `shared/schemas.ts`. On the storefront a section's `eyebrow` is a handwritten script line above the title,
-  `heading` is the title and `text` a muted subline. `image` is rendered only for `fragrance_campaign`,
-  `brand_story` and `custom`. `skincare_editorial` renders as the filterable skincare grid. The editor's first
+  `heading` is the title and `text` a muted subline. `image` is rendered only for `skincare_editorial`,
+  `fragrance_campaign`, `brand_story` and `custom`. `skincare_editorial` is a teaser block (image, text, button);
+  the filterable skincare grid is its own storefront page, `/skincare`. The editor's first
   draft (`defaultHomepage()`) matches the storefront's `DEFAULT_HOMEPAGE`, shown until a homepage is published.
 * `navigation`: `{ items: NavItem[] (≤60) }`, each `{ id, label, href, parentId|null, order, active, megaMenu }`.
   `href` must be a site-relative path, `#…`, `https:`, `mailto:` or `tel:`. `javascript:`, `data:` and similar

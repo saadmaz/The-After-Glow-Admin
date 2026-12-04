@@ -19,7 +19,7 @@ import { ContentActions, CtaField, IssuesBanner, PreviewFrame, issuesOf, moveIte
 export const SECTION_LABELS: Record<(typeof HOME_SECTION_TYPES)[number], string> = {
   categories: "Shop by Category",
   bestsellers: "Bestsellers",
-  skincare_editorial: "Skincare (filterable grid)",
+  skincare_editorial: "Skincare teaser",
   fragrance_campaign: "Fragrance Campaign",
   brand_story: "Brand Story",
   reviews: "Customer Reviews",
@@ -34,7 +34,7 @@ const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
   bestsellers:
     "A ranked rail. Leave Products empty to show products marked Bestseller, ordered by their best-seller rank. Products picked here are shown in the order picked instead, and ranks are ignored.",
   skincare_editorial:
-    "Renders as the filterable skincare grid (skin type and concern chips). Leave Products empty to show every skincare product.",
+    "A teaser block (image, text, button). The filterable skincare grid has its own page, so point the button at /skincare.",
   reviews: "Shows approved customer reviews only.",
   journal: "Shows the latest published journal articles.",
   newsletter: "Sign-up form. Subscribers must opt in; nobody is added automatically.",
@@ -42,7 +42,7 @@ const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
 };
 
 /** The storefront only renders a section image for these types. */
-const IMAGE_TYPES: HomeSection["type"][] = ["fragrance_campaign", "brand_story", "custom"];
+const IMAGE_TYPES: HomeSection["type"][] = ["skincare_editorial", "fragrance_campaign", "brand_story", "custom"];
 /** Title for a newly added section, where it differs from the type's label. */
 const NEW_SECTION_TITLE: Partial<Record<HomeSection["type"], string>> = { custom: "", skincare_editorial: "Skincare", bestsellers: "Best sellers" };
 
@@ -83,7 +83,6 @@ export function defaultHomepage(): HomepageContent {
       section("categories", "Shop by category", "", "find your ritual"),
       section("bestsellers", "Best sellers", "", "everyone is talking about"),
       { ...section("collection", "Just landed", "", "fresh off the plane"), collectionId: "new" },
-      section("skincare_editorial", "Skincare", "Filter by skin type or concern, or browse everything.", "made for your skin"),
     ],
   };
 }
