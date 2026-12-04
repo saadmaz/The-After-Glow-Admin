@@ -139,6 +139,8 @@ export function mapProduct(p: LegacyProduct, rels: LegacyRelationship[], image: 
     images, video: null,
     status: "published",
     flags: { featured: false, bestseller: p.bestseller, newArrival: false },
+    // Not in the legacy database: staff fill these in the admin. "" means not set.
+    origin: "", authenticity: { boughtFrom: "", batch: "", expiry: "" }, bestsellerRank: null,
     skincare: cat.productType === "skincare"
       ? { skinTypes: [], skinConcerns: [...p.concerns], keyIngredients: [], ingredients: "", texture: "", usageFrequency: "", timeOfDay: [], size: "" }
       : null,

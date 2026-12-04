@@ -192,6 +192,36 @@ describe("admin dispatcher: authentication and authorisation", () => {
     expect(logs.docs[0]!.get("action")).toBe("product.created");
     expect(logs.docs[0]!.get("actorRole")).toBe("super_admin");
   });
+  it("stores origin, authenticity and best-seller rank, and makes origin and batch searchable", async () => {
+    const extras = { origin: "Korea", authenticity: { boughtFrom: "Olive Young, Seoul", batch: "AB-123", expiry: "03 / 2027" }, bestsellerRank: 2 };
+    await callAdmin("boss", "super_admin", "products.save", { ...save, ...extras, flags: { ...save.flags, bestseller: true } });
+    const p = await db.doc("products/new-cream").get();
+    expect(p.get("origin")).toBe("Korea");
+    expect(p.get("authenticity")).toEqual(extras.authenticity);
+    expect(p.get("bestsellerRank")).toBe(2);
+    expect(p.get("searchTokens")).toEqual(expect.arrayContaining(["korea", "ab-123"]));
+    const log = (await db.collection("adminAuditLogs").where("targetId", "==", "new-cream").get()).docs[0]!;
+    expect(log.get("changes.authenticity.to")).toEqual(extras.authenticity);
+  });
+  it("defaults the new fields for old inputs and drops the rank when not a bestseller", async () => {
+    await callAdmin("boss", "super_admin", "products.save", save);
+    let p = await db.doc("products/new-cream").get();
+    expect(p.get("origin")).toBe("");
+    expect(p.get("authenticity")).toEqual({ boughtFrom: "", batch: "", expiry: "" });
+    expect(p.get("bestsellerRank")).toBeNull();
+    await callAdmin("boss", "super_admin", "products.save", { ...save, isNew: false, bestsellerRank: 4 });
+    p = await db.doc("products/new-cream").get();
+    expect(p.get("bestsellerRank")).toBeNull();
+  });
+  it("rejects a malformed expiry or rank", async () => {
+    expect(await code(callAdmin("boss", "super_admin", "products.save", { ...save, authenticity: { expiry: "3/27" } }))).toBe("invalid-argument");
+    expect(await code(callAdmin("boss", "super_admin", "products.save", { ...save, bestsellerRank: 0 }))).toBe("invalid-argument");
+  });
+  it("won't create a collection with an automatic collection id", async () => {
+    const col = { id: "offers", isNew: true, name: "Offers", description: "", banner: null, productIds: [], displayOrder: 0, featured: false, status: "draft", publishAt: null, unpublishAt: null };
+    expect(await code(callAdmin("boss", "super_admin", "collections.save", col))).toBe("invalid-argument");
+    expect(await code(callAdmin("boss", "super_admin", "collections.save", { ...col, id: "summer-edit" }))).toBe("ok");
+  });
   it("won't publish a product with no images", async () => {
     await callAdmin("boss", "super_admin", "products.save", save);
     expect(await code(callAdmin("boss", "super_admin", "products.setStatus", { ids: ["new-cream"], status: "published" }))).toBe("failed-precondition");

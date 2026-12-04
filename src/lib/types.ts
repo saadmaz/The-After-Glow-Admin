@@ -47,6 +47,10 @@ export type ProductDoc = {
   video: { path: string; url: string } | null;
   status: "draft" | "published" | "archived";
   flags: { featured: boolean; bestseller: boolean; newArrival: boolean };
+  /** Missing on products saved before these fields existed; "" means not set. */
+  origin?: string;
+  authenticity?: { boughtFrom?: string; batch?: string; expiry?: string };
+  bestsellerRank?: number | null;
   skincare: {
     skinTypes: string[];
     skinConcerns: string[];

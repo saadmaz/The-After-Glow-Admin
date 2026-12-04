@@ -56,14 +56,24 @@ export function TextField(props: {
   type?: string;
   className?: string;
   disabled?: boolean;
+  /** Offered as browser autocomplete suggestions; any other value can still be typed. */
+  suggestions?: string[];
+  onBlur?: () => void;
 }) {
   return (
     <Field label={props.label} hint={props.hint} error={props.error} required={props.required} className={props.className}>
       {(id) =>
         props.multiline ? (
-          <Textarea id={id} value={props.value} rows={props.rows ?? 4} maxLength={props.maxLength} placeholder={props.placeholder} disabled={props.disabled} onChange={(e) => props.onChange(e.target.value)} aria-invalid={!!props.error} />
+          <Textarea id={id} value={props.value} rows={props.rows ?? 4} maxLength={props.maxLength} placeholder={props.placeholder} disabled={props.disabled} onChange={(e) => props.onChange(e.target.value)} onBlur={props.onBlur} aria-invalid={!!props.error} />
         ) : (
-          <Input id={id} type={props.type ?? "text"} value={props.value} maxLength={props.maxLength} placeholder={props.placeholder} disabled={props.disabled} onChange={(e) => props.onChange(e.target.value)} aria-invalid={!!props.error} />
+          <>
+            <Input id={id} type={props.type ?? "text"} value={props.value} maxLength={props.maxLength} placeholder={props.placeholder} disabled={props.disabled} onChange={(e) => props.onChange(e.target.value)} onBlur={props.onBlur} aria-invalid={!!props.error} list={props.suggestions?.length ? `${id}-list` : undefined} />
+            {props.suggestions && props.suggestions.length > 0 && (
+              <datalist id={`${id}-list`}>
+                {props.suggestions.map((s) => <option key={s} value={s} />)}
+              </datalist>
+            )}
+          </>
         )
       }
     </Field>
@@ -95,7 +105,7 @@ export function MoneyField(props: { label: string; value: number | null; onChang
   );
 }
 
-export function NumberField(props: { label: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; nullable?: boolean; hint?: ReactNode; error?: string | null; className?: string; suffix?: string }) {
+export function NumberField(props: { label: string; value: number | null; onChange: (v: number | null) => void; min?: number; max?: number; nullable?: boolean; placeholder?: string; hint?: ReactNode; error?: string | null; className?: string; suffix?: string }) {
   return (
     <Field label={props.label} hint={props.hint} error={props.error} className={props.className}>
       {(id) => (
@@ -105,7 +115,8 @@ export function NumberField(props: { label: string; value: number | null; onChan
             inputMode="numeric"
             className="tabular"
             value={props.value ?? ""}
-            placeholder={props.nullable ? "No limit" : "0"}
+            placeholder={props.placeholder ?? (props.nullable ? "No limit" : "0")}
+            aria-invalid={!!props.error}
             onChange={(e) => {
               const raw = e.target.value.replace(/[^\d-]/g, "");
               if (raw === "" || raw === "-") return props.onChange(props.nullable ? null : 0);

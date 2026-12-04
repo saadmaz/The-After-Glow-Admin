@@ -65,6 +65,18 @@ export function formatLKR(n: number | null | undefined): string {
   return `LKR ${n.toLocaleString("en-US")}`;
 }
 
+/**
+ * Tidies a typed expiry into the stored "MM / YYYY" form: "3/2027", "03-2027" and "03 / 2027" all become
+ * "03 / 2027". Anything else is returned trimmed but unchanged, so validation can flag it.
+ */
+export function normalizeExpiry(input: string): string {
+  const t = input.trim();
+  const m = /^(\d{1,2})\s*[/.-]\s*(\d{4})$/.exec(t);
+  if (!m) return t;
+  const month = Number(m[1]);
+  return month >= 1 && month <= 12 ? `${String(month).padStart(2, "0")} / ${m[2]}` : t;
+}
+
 export function estimateReadingMinutes(wordCount: number): number {
   return Math.max(1, Math.round(wordCount / 220));
 }

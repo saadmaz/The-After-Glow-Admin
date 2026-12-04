@@ -5,9 +5,9 @@ import { deliveryFeeFor, evaluateDiscount, quote, effectivePrice, type DiscountR
 import { sanitizeRichText, richTextWordCount } from "./richtext";
 import { isSafeHref, isSafeImageSrc } from "./urls";
 import { csvCell, courierCsv, DEFAULT_COURIER_TEMPLATES } from "./courier";
-import { normalizePhone, searchTokens, searchQueryToken, slugify } from "./text";
+import { normalizeExpiry, normalizePhone, searchTokens, searchQueryToken, slugify } from "./text";
 import { collectMediaPaths, storagePathFromUrl } from "./media";
-import { productInput, discountInput, navItem, placeOrderInput } from "./schemas";
+import { productInput, collectionInput, discountInput, navItem, placeOrderInput } from "./schemas";
 
 describe("permissions", () => {
   it("super admin has every permission", () => expect(permissionsForRole("super_admin")).toEqual([...PERMISSIONS]));
@@ -215,6 +215,48 @@ describe("input schemas", () => {
   it("rejects fractional rupees and negative stock", () => {
     expect(productInput.safeParse({ ...base, price: 10.5 }).success).toBe(false);
     expect(productInput.safeParse({ ...base, inventory: { ...base.inventory, initialStock: -1 } }).success).toBe(false);
+  });
+  describe("authenticity and best-seller rank", () => {
+    const parse = (over: Record<string, unknown>) => productInput.safeParse({ ...base, ...over });
+    it("old inputs without the new fields still parse, with empty defaults", () => {
+      const r = productInput.parse(base);
+      expect(r.origin).toBe("");
+      expect(r.authenticity).toEqual({ boughtFrom: "", batch: "", expiry: "" });
+      expect(r.bestsellerRank).toBeNull();
+    });
+    it("fills missing authenticity fields", () => expect(productInput.parse({ ...base, authenticity: { batch: "B1" } }).authenticity).toEqual({ boughtFrom: "", batch: "B1", expiry: "" }));
+    it("accepts and trims the new fields", () => {
+      const r = productInput.parse({ ...base, origin: " Korea ", authenticity: { boughtFrom: "Olive Young", batch: "AB12", expiry: "03 / 2027" }, bestsellerRank: 1 });
+      expect(r.origin).toBe("Korea");
+      expect(r.authenticity.expiry).toBe("03 / 2027");
+      expect(r.bestsellerRank).toBe(1);
+    });
+    it("expiry must be empty or MM / YYYY", () => {
+      for (const ok of ["", "01 / 2026", "12 / 2030", " 03 / 2027 "]) expect(parse({ authenticity: { expiry: ok } }).success, ok).toBe(true);
+      for (const bad of ["3 / 2027", "03/2027", "13 / 2027", "00 / 2027", "03 / 27", "2027-03", "soon"]) expect(parse({ authenticity: { expiry: bad } }).success, bad).toBe(false);
+    });
+    it("rank is a whole number from 1 to 999, or null", () => {
+      for (const ok of [1, 999, null]) expect(parse({ bestsellerRank: ok }).success).toBe(true);
+      for (const bad of [0, -1, 1000, 1.5, "1"]) expect(parse({ bestsellerRank: bad }).success).toBe(false);
+    });
+    it("limits text lengths", () => {
+      expect(parse({ origin: "x".repeat(61) }).success).toBe(false);
+      expect(parse({ authenticity: { boughtFrom: "x".repeat(121) } }).success).toBe(false);
+      expect(parse({ authenticity: { batch: "x".repeat(61) } }).success).toBe(false);
+    });
+    it("normalizes typed expiry dates", () => {
+      expect(normalizeExpiry("3/2027")).toBe("03 / 2027");
+      expect(normalizeExpiry(" 11-2028 ")).toBe("11 / 2028");
+      expect(normalizeExpiry("03 / 2027")).toBe("03 / 2027");
+      expect(normalizeExpiry("13/2027")).toBe("13/2027");
+      expect(normalizeExpiry("")).toBe("");
+    });
+  });
+  it("new collections can't take the storefront's automatic collection ids", () => {
+    const col = { id: "new", isNew: true, name: "New", description: "", banner: null, productIds: [], displayOrder: 0, featured: false, status: "draft", publishAt: null, unpublishAt: null };
+    for (const id of ["new", "bestsellers", "offers"]) expect(collectionInput.safeParse({ ...col, id }).success, id).toBe(false);
+    expect(collectionInput.safeParse({ ...col, id: "new", isNew: false }).success).toBe(true);
+    expect(collectionInput.safeParse({ ...col, id: "summer-edit" }).success).toBe(true);
   });
   it("rejects >100% discounts", () => expect(discountInput.safeParse({ code: "BIG", isNew: true, description: "x", type: "percent", value: 150, kind: "standard", bundleMinItems: null, eligibleProductIds: [], eligibleCategoryIds: [], eligibleCollectionIds: [], minOrderValue: 0, automatic: false, active: true, startAt: null, endAt: null, usageLimit: null, perCustomerLimit: null, showOnStorefront: false, publicLabel: null }).success).toBe(false));
   it("orders never accept client prices", () => {

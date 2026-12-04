@@ -315,6 +315,7 @@ options in `src/lib/catalog.ts`.
 | `how_to_use` | `howToUse` |
 | `concerns` | `skincare.skinConcerns` for skincare, `tags` for other types |
 | `bestseller` | `flags.bestseller` (also `flags.featured`, `flags.newArrival`, which can drive the "New Arrivals" filter in `shop.tsx`) |
+| — (new) | `origin`, `authenticity.{boughtFrom, batch, expiry}` (expiry `"MM / YYYY"`), `bestsellerRank` (1–999 or null). Optional: `""`/missing means not set |
 | `in_stock` | `availability === "in_stock"` (other values: `out_of_stock`, `preorder`, `discontinued`). Display only; checkout re-checks stock |
 | `counts_toward_free_delivery` (`useBag.ts`) | `countsTowardFreeDelivery` |
 | `created_at` | `createdAt`, `publishedAt` (Timestamps) |

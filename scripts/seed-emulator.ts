@@ -18,6 +18,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { permissionsForRole } from "../shared/permissions";
 import { DEFAULT_COURIER_TEMPLATES } from "../shared/courier";
+import { searchTokens } from "../shared/text";
 import { categoryDocs, mapProduct, mapSettings, type ImageRef } from "./lib/legacy";
 import { SEED_PRODUCTS, SEED_RELATIONSHIPS, SEED_SETTINGS } from "./lib/legacy-seed";
 
@@ -66,6 +67,16 @@ async function uploadAssets(dir: string): Promise<Map<string, ImageRef>> {
   return out;
 }
 
+/**
+ * Clearly fake authenticity data and best-seller ranks on a few products (all flagged Bestseller in the seed),
+ * so the storefront's Authenticity card, origin pill and ranked rail can be checked locally.
+ */
+const SAMPLE_PRODUCT_EXTRAS: Record<string, { origin: string; authenticity: { boughtFrom: string; batch: string; expiry: string }; bestsellerRank: number }> = {
+  "radiant-glow-serum": { origin: "Korea", authenticity: { boughtFrom: "DEMO store, Seoul", batch: "DEMO-001", expiry: "03 / 2027" }, bestsellerRank: 1 },
+  "velvet-rouge-edp": { origin: "France", authenticity: { boughtFrom: "DEMO store, Paris", batch: "DEMO-002", expiry: "11 / 2028" }, bestsellerRank: 2 },
+  "glow-ritual-set": { origin: "", authenticity: { boughtFrom: "", batch: "", expiry: "" }, bestsellerRank: 3 },
+};
+
 async function seedCatalogue() {
   const now = new Date();
   const images = await uploadAssets(resolve(values.assets!));
@@ -74,6 +85,12 @@ async function seedCatalogue() {
   for (const p of SEED_PRODUCTS) {
     const doc = mapProduct(p, SEED_RELATIONSHIPS, images.get(p.image) ?? null);
     delete doc["migratedFrom"];
+    const extras = SAMPLE_PRODUCT_EXTRAS[p.id];
+    if (extras) {
+      Object.assign(doc, extras);
+      // Searchable as saveProduct makes them: origin as a word, batch as an exact token.
+      doc["searchTokens"] = [...new Set([...(doc["searchTokens"] as string[]), ...searchTokens({ words: [extras.origin], exact: [extras.authenticity.batch] })])];
+    }
     batch.set(db.doc(`products/${p.id}`), { ...doc, updatedBy: "seed", publishedBy: "seed" });
     const inv = doc["inventory"] as { track: boolean; stock: number };
     if (inv.track && inv.stock > 0)

@@ -12,6 +12,9 @@ describe("legacy products", () => {
     const serum = mapProduct(SEED_PRODUCTS[0]!, [], img);
     expect(serum).toMatchObject({ price: 8900, salePrice: null });
   });
+  it("leaves origin, authenticity and best-seller rank empty for staff to fill", () => {
+    expect(mapProduct(SEED_PRODUCTS[0]!, [], img)).toMatchObject({ origin: "", authenticity: { boughtFrom: "", batch: "", expiry: "" }, bestsellerRank: null });
+  });
   it("keeps stock tracking only where the legacy row had a stock count", () => {
     expect(mapProduct(SEED_PRODUCTS.find((p) => p.id === "white-tea-mist")!, [], img)["inventory"]).toEqual({ track: false, stock: 0, lowStockThreshold: 5 });
     expect(mapProduct(SEED_PRODUCTS.find((p) => p.id === "silk-body-oil")!, [], img)).toMatchObject({ availability: "out_of_stock", inventory: { track: true, stock: 0 } });
