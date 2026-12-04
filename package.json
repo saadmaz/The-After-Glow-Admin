@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run routes && tsc --noEmit && vite build",
+    "build": "npm run routes && vite build",
     "preview": "vite preview",
     "typecheck": "npm run routes && tsc --noEmit",
     "routes": "node scripts/gen-routes.mjs",
