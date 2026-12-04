@@ -1,4 +1,6 @@
-# Admin Deployment
+# Admin Deployment (Cloud Functions, paid plan)
+
+> Production currently runs on Cloudflare with the free Firebase plan: see [CLOUDFLARE_FREE_PLAN.md](CLOUDFLARE_FREE_PLAN.md) and the README's Deployment section. This guide is the Cloud Functions route, which needs Blaze.
 
 How to take this repo from local emulators to a production Firebase project. Do the steps in order. Steps marked
 **once** are only for the first deployment.
@@ -8,7 +10,7 @@ Prerequisites:
 * Node 22.
 * `npx firebase-tools` (bundled as a dev dependency). Sign in with `npx firebase login`.
 * Owner access to the Firebase / Google Cloud project.
-* A trusted machine for the service-account steps (bootstrap, migration).
+* A trusted machine for the service-account steps (bootstrap).
 
 ---
 
@@ -77,13 +79,13 @@ What this deploys:
 1. In Firebase Console → App Check, register **both web apps** with **reCAPTCHA Enterprise**. Create the keys in
    Google Cloud → reCAPTCHA, and add your domains plus `localhost` for testing.
 2. Admin: put the site key in `VITE_APPCHECK_SITE_KEY` in `.env.production`, then rebuild and redeploy hosting.
-3. Storefront: initialise App Check the same way (README, storefront migration step 6).
+3. Storefront: initialise App Check the same way.
 4. Watch App Check → Metrics until nearly all requests are **verified**.
 5. Then:
    * set `ENFORCE_APP_CHECK=true` in `functions/.env.<project>` and redeploy functions;
    * optionally, turn on enforcement for **Firestore** and **Storage** in the App Check console.
 
-   Admin SDK scripts (bootstrap, migration) are not affected.
+   Admin SDK scripts (bootstrap) are not affected.
 
 Enforcing before both apps send tokens will break checkout and the admin.
 
@@ -138,34 +140,17 @@ The script refuses to run if an active Super Admin already exists. Use `--force`
 one. Afterwards, add everyone else from **Admin → Team**, and delete the service-account key or keep it in a
 secrets manager.
 
-## 8. Migrate the legacy data (once, coordinated with the storefront switch-over)
+## 8. After deploying: smoke check
 
-Use the procedure in the README section
-[Storefront migration to Firebase](../../README.md#storefront-migration-to-firebase). In short:
-
-```bash
-export SUPABASE_URL=https://<ref>.supabase.co
-export SUPABASE_SERVICE_ROLE_KEY=...        # paste into the shell; never put it on the command line or in a file in the repo
-export GOOGLE_APPLICATION_CREDENTIALS=/secure/path/sa.json
-
-npm run migrate:supabase -- --project <project-id>            # dry run: prints counts and warnings, writes nothing
-npm run migrate:supabase -- --project <project-id> --commit   # writes
-```
-
-The migration is safe to re-run: existing documents are skipped unless `--overwrite`. Run it again right before
-the storefront cut-over to pick up the last orders.
-
-## 9. After deploying: smoke check
-
-1. Sign in as the Super Admin. The dashboard loads, and Settings shows the migrated delivery settings.
-2. **Settings** (business details): fill in the real contact details. The migration doesn't invent any.
+1. Sign in as the Super Admin. The dashboard loads, and Settings shows the delivery settings.
+2. **Settings** (business details): fill in the real contact details.
 3. **Settings** (courier export templates): check the courier CSV templates against each courier's current upload format.
 4. Create a draft product. It is not visible on the storefront until published.
-5. Place a test COD order from the storefront (after its migration), confirm it, then cancel it with a reason.
+5. Place a test COD order from the storefront confirm it, then cancel it with a reason.
    Stock returns, and the Activity Log shows each step.
 6. Check Cloud Logging for function errors, and check that `publishScheduled` ran (it logs `schedules`).
 
-## 10. Operations
+## 9. Operations
 
 * **Backups**: enable Firestore **point-in-time recovery** and a daily scheduled backup (Firestore → Disaster
   recovery). Orders are the business record.
@@ -184,7 +169,6 @@ the storefront cut-over to pick up the last orders.
 ```bash
 npm install && npm --prefix functions install
 npm run emulators        # terminal 1: builds functions, starts Auth/Firestore/Functions/Storage/Hosting emulators + UI (:4000)
-npm run seed:emulator    # terminal 2: storefront catalogue + sample activity; prints a Super Admin login
 npm run dev              # terminal 3: http://localhost:5173/admin
 ```
 
