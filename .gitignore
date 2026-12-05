@@ -35,3 +35,9 @@ pubsub-debug.log*
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Cloudflare Wrangler, local secrets and TanStack/Vite generated output
+.wrangler/
+.dev.vars
+.tanstack
+.output
