@@ -30,15 +30,17 @@ export const SECTION_LABELS: Record<(typeof HOME_SECTION_TYPES)[number], string>
 };
 
 const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
-  categories: "Shows active top-level categories in their display order, as square photo cards with each category's image and description.",
+  categories:
+    "Shows active top-level categories in their display order, with each category's name and description. Each shows as a tall card on its category image, four across on desktop.",
   bestsellers:
-    "Big product cards in a slider, with category filter chips and a 'Shop all' link to the full list. Leave Products empty to show products marked Bestseller, by best-seller rank (up to 12); products picked here show in the order picked instead.",
+    "Big product cards in a slider, with category filter chips and a 'Shop all' link to the full list. Leave Products empty to show products marked Bestseller, by best-seller rank (up to 12); products picked here show in the order picked instead. Five cards show at a time on desktop, so add at least six to give shoppers something to swipe to.",
   skincare_editorial:
     "A teaser block (image, text, button). The filterable skincare grid has its own page, so point the button at /skincare.",
   reviews: "Shows approved customer reviews only.",
   journal: "Shows the latest published journal articles.",
   newsletter: "Sign-up form. Subscribers must opt in; nobody is added automatically.",
-  collection: "Shows products from the chosen collection. The automatic ones are filled from product flags.",
+  collection:
+    "Shows products from the chosen collection. The automatic ones are filled from product flags. Shown as a grid of product cards, up to six across on wide screens.",
 };
 
 /** The storefront only renders a section image for these types. */
@@ -279,10 +281,13 @@ function HomepagePreview({ data, open, onOpenChange }: { data: HomepageContent; 
                       {items.slice(0, 8).map((id) => {
                         const p = byId.get(id);
                         return (
-                          <div key={id} className="text-xs">
-                            {p?.images?.[0] ? <img src={p.images[0].url} alt="" className="aspect-[4/5] w-full object-cover" /> : <div className="aspect-[4/5] bg-muted" />}
-                            <p className="mt-1 truncate">{p?.name ?? id}</p>
-                            {p && <p className="text-muted-foreground">{formatLKR(effectivePrice(p.price, p.salePrice))}</p>}
+                          <div key={id} className="relative aspect-[6/7] overflow-hidden rounded-md border bg-white text-xs">
+                            {p?.images?.[0] && <img src={p.images[0].url} alt="" className="absolute inset-0 h-full w-full object-contain p-6" />}
+                            {s.type === "bestsellers" && p?.categoryName && <p className="absolute left-2.5 top-1.5 truncate text-2xl font-bold lowercase leading-tight">{p.categoryName}</p>}
+                            <div className="absolute inset-x-2.5 bottom-2 flex items-baseline justify-between gap-2">
+                              <p className="min-w-0 truncate font-bold uppercase">{p?.name ?? id}</p>
+                              {p && <p className="shrink-0 tabular">{formatLKR(effectivePrice(p.price, p.salePrice))}</p>}
+                            </div>
                           </div>
                         );
                       })}

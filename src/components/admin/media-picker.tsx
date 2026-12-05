@@ -162,7 +162,7 @@ export function ImageField({ label, value, onChange, folder, entityId, hint, asp
 }
 
 /** Ordered image gallery (index 0 = main image) with alt text per image. */
-export function ImageListField({ label, value, onChange, folder, entityId, max = 12 }: { label: string; value: ImageRef[]; onChange: (v: ImageRef[]) => void; folder: MediaFolder; entityId?: string; max?: number }) {
+export function ImageListField({ label, value, onChange, folder, entityId, hint, max = 12 }: { label: string; value: ImageRef[]; onChange: (v: ImageRef[]) => void; folder: MediaFolder; entityId?: string; hint?: string; max?: number }) {
   const input = useRef<HTMLInputElement>(null);
   const [lib, setLib] = useState(false);
   const { upload, progress } = useUploader(folder, entityId);
@@ -212,6 +212,7 @@ export function ImageListField({ label, value, onChange, folder, entityId, max =
           </div>
         )}
       </div>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       <input
         ref={input}
         type="file"
