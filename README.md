@@ -22,6 +22,7 @@ project.
 * [Deployment](#deployment)
 * [Project layout](#project-layout)
 * [Running on Cloudflare (free plan)](#running-on-cloudflare-free-plan)
+* [Storefront cards: images and copy](#storefront-cards-images-and-copy)
 
 ---
 
@@ -129,6 +130,9 @@ it again on the next start. To start from a clean slate, delete `.emulator-data/
   production project (deployment §1), add its mapping next to it; don't replace it.
 * **Port already in use**: stop the old emulator (`Ctrl+C` in its terminal), or find the process holding ports
   4000, 5001, 8080, 9099 or 9199.
+* **`npm test` fails on every file with "Cannot read properties of undefined (reading 'config')"** (Windows). The
+  terminal's working directory has a lowercase drive letter (`c:\…`, as VS Code opens it), so Vitest loads its
+  runner twice. `cd` into the repo with an uppercase drive letter (`C:\…`) and run it again.
 
 ---
 
@@ -256,6 +260,32 @@ The storefront callables in `functions/src/public` are unused: the storefront Wo
 
 Keep `functions/` and `worker/shims/` in step: if an action starts using a Firestore feature the stand-in doesn't
 implement, `npm run test:worker` is where it shows up.
+
+---
+
+## Storefront cards: images and copy
+
+The storefront shows Best sellers, Shop by category and the homepage product grids ("Just landed", offers,
+collections) as one card design: a 6:7 portrait panel with a large lowercase word at the top left, a small tag at
+the top right and details along the bottom. On hover the details fade and a white "Shop {name}" pill appears. The
+data model is unchanged; this is how existing fields are used. The admin's field hints say the same, and the
+homepage editor's preview approximates the card.
+
+| Field | How the card uses it | What to upload or write |
+| --- | --- | --- |
+| Product `images[0]` | Shown whole (uncropped) on a white card | The product on a plain white or light background |
+| Product `images[1]` | Fades in to fill the whole card on hover (homepage cards) | A lifestyle or close-up shot |
+| Product `shortDescription` | Only the first line shows on homepage cards | Put the key point in the first ~50 characters |
+| Product category name | The big word on product cards (homepage grids leave it out) | Set on the category; see below |
+| Category `name` | Set large in white at the top of the category card | One or two short words |
+| Category `image` (else `banner`) | Fills the whole 6:7 card under a soft dark wash | Portrait 6:7, calm at the top, subject centred |
+| Category `description` | The first two lines show at the bottom, with up to two subcategory names | Lead with the most useful line |
+
+Layout notes for the homepage editor:
+
+* **Shop by category:** four cards across on desktop.
+* **Best sellers:** five cards show at a time on desktop, so add at least six to give shoppers something to swipe to.
+* **Collection sections:** a grid of product cards, up to six across on wide screens.
 
 ## Known limits
 

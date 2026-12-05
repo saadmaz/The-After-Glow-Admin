@@ -135,7 +135,7 @@ function CategoryDialog({ initial, all, onClose }: { initial: CategoryInput; all
         <DialogHeader><DialogTitle>{c.isNew ? "New category" : `Edit ${initial.name}`}</DialogTitle></DialogHeader>
         <div className="space-y-4">
           <FormGrid>
-            <TextField label="Name" required value={c.name} maxLength={80} error={errors["name"]} onChange={(v) => setC((x) => ({ ...x, name: v, id: x.isNew ? slugify(v) : x.id }))} />
+            <TextField label="Name" required value={c.name} maxLength={80} error={errors["name"]} onChange={(v) => setC((x) => ({ ...x, name: v, id: x.isNew ? slugify(v) : x.id }))} hint="Shown large on homepage cards. Keep it to one or two short words." />
             <TextField label="Slug" required value={c.id} disabled={!c.isNew} error={errors["id"]} onChange={(v) => set("id", slugify(v))} hint={c.isNew ? "Used in URLs. Fixed after creation." : "Fixed after creation."} />
             <SelectField
               label="Parent category"
@@ -149,9 +149,17 @@ function CategoryDialog({ initial, all, onClose }: { initial: CategoryInput; all
             <NumberField label="Display order" value={c.displayOrder} min={0} max={10000} onChange={(v) => set("displayOrder", v ?? 0)} hint="Lower numbers show first." />
             <SelectField label="Status" value={c.status} onChange={(v) => set("status", v)} options={[{ value: "active", label: "Active" }, { value: "archived", label: "Archived (hidden)" }]} />
           </FormGrid>
-          <TextField label="Description" value={c.description} multiline rows={3} maxLength={1000} onChange={(v) => set("description", v)} hint="One short line under the name in Shop by category." />
+          <TextField label="Description" value={c.description} multiline rows={3} maxLength={1000} onChange={(v) => set("description", v)} hint="The first two lines show on the homepage card." />
           <FormGrid>
-            <ImageField label="Category image" value={c.image} onChange={(v) => set("image", v)} folder="categories" entityId={c.id || "new"} aspect="aspect-square" hint="Square photo, shown in Shop by category on the homepage." />
+            <ImageField
+              label="Category image"
+              value={c.image}
+              onChange={(v) => set("image", v)}
+              folder="categories"
+              entityId={c.id || "new"}
+              aspect="aspect-[6/7]"
+              hint="Portrait 6:7. Fills the homepage card with the name in white at the top, so keep the top calm and the subject centred."
+            />
             <ImageField label="Category banner" value={c.banner} onChange={(v) => set("banner", v)} folder="categories" entityId={c.id || "new"} />
           </FormGrid>
         </div>
