@@ -199,7 +199,7 @@ export function ProductForm({ initial, existing }: { initial: ProductInput; exis
                   </div>
                 )}
               </Field>
-              <TextField label="Short description" value={p.shortDescription} onChange={(v) => set("shortDescription", v)} maxLength={300} multiline rows={2} hint="Shown on product cards and in search results." error={errors["shortDescription"]} />
+              <TextField label="Short description" value={p.shortDescription} onChange={(v) => set("shortDescription", v)} maxLength={300} multiline rows={2} hint="Shown on product cards and in search results. Only the first line (about 50 characters) shows on homepage cards." error={errors["shortDescription"]} />
               <TextField label="Full description" value={p.description} onChange={(v) => set("description", v)} maxLength={5000} multiline rows={6} error={errors["description"]} />
               <TextField label="How to use" value={p.howToUse} onChange={(v) => set("howToUse", v)} maxLength={2000} multiline rows={3} />
               <TagInput label="Benefits" value={p.benefits} onChange={(v) => set("benefits", v)} max={12} placeholder="e.g. Long-lasting hydration" />
@@ -207,7 +207,14 @@ export function ProductForm({ initial, existing }: { initial: ProductInput; exis
           </Section>
 
           <Section title="Media" description="Images are optimised to WebP on upload. Alt text helps accessibility and SEO.">
-            <ImageListField label="Product images" value={p.images} onChange={(v) => set("images", v)} folder="products" entityId={p.id || "new"} />
+            <ImageListField
+              label="Product images"
+              value={p.images}
+              onChange={(v) => set("images", v)}
+              folder="products"
+              entityId={p.id || "new"}
+              hint="1st image: the product on a plain white or light background, shown uncropped on cards. 2nd image: a lifestyle or close-up shot, shown full-card when shoppers hover over homepage cards."
+            />
           </Section>
 
           <Section title="Pricing">
