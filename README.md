@@ -280,7 +280,7 @@ homepage editor's preview approximates the card.
 | Best sellers section `image` | The tile before the best-seller cards, under a dark fade with "loved on repeat" in white; empty keeps the built-in photo | Portrait, at least 800 × 1000 px, subject in the upper half |
 | Category `name` | Set large at the top of the category card, in white or dark ink (`cardText`) | One or two short words |
 | Category `cardText` | "Card text" in the category form: white text over a soft dark wash, or dark text over a soft white wash, on the category's image (default white; without an image the card uses the shop's art with dark text) | Dark for pale or white-background photos, white for darker ones |
-| Category `image` (else `banner`) | Fills the whole 6:7 card under a soft dark wash | Portrait 6:7, calm at the top, subject centred |
+| Category `image` (else `banner`) | Fills the whole 6:7 card under a soft dark wash (white text) or a soft white wash (dark text), per `cardText` | Portrait 6:7, calm at the top, subject centred |
 | Category `description` | The first two lines show at the bottom, with up to two subcategory names | Lead with the most useful line |
 
 Layout notes for the homepage editor:
