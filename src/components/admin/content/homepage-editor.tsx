@@ -40,7 +40,7 @@ const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
   journal: "Shows the latest published journal articles.",
   newsletter: "Sign-up form. Subscribers must opt in; nobody is added automatically.",
   collection:
-    "Shows products from the chosen collection. The automatic ones are filled from product flags. Shown as a grid of product cards, up to six across on wide screens.",
+    "Shows products from the chosen collection. The automatic ones are filled from product flags. Shown as big product cards in a slider, like best sellers (up to 12). The automatic ones get a 'Shop all' link to the full list in the shop.",
 };
 
 /** The storefront only renders a section image for these types. */
