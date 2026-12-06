@@ -68,7 +68,7 @@ Legend: **R** = who may read via rules. All writes come from Cloud Functions; cl
 
 ### `categories/{slug}` (R: public if `status=="active"`)
 
-`{ name, slug, parentId|null, description, image|null, banner|null, displayOrder, productType|null, status: "active"|"archived", createdAt, updatedAt }`
+`{ name, slug, parentId|null, description, image|null, banner|null, displayOrder, productType|null, cardText: "white"|"dark" (homepage card text over its image; absent means "white"), status: "active"|"archived", createdAt, updatedAt }`
 
 ### `collections/{slug}` (R: public if `status=="published"`)
 
@@ -147,8 +147,9 @@ Keys: `homepage`, `navigation`, `page_our-story`, `page_about`, `page_contact`, 
 
 * `homepage`: `{ hero: HeroSlide[] (≤5), sections: HomeSection[] (≤15) }`. See `heroSlide` and `homeSection` in
   `shared/schemas.ts`. On the storefront a section's `eyebrow` is a handwritten script line above the title,
-  `heading` is the title and `text` a muted subline. `image` is rendered only for `skincare_editorial`,
-  `fragrance_campaign`, `brand_story` and `custom`. `skincare_editorial` is a teaser block (image, text, button);
+  `heading` is the title and `text` a muted subline. `image` is rendered only for `bestsellers` (the image
+  tile before the cards; empty keeps the storefront's built-in photo), `skincare_editorial`, `fragrance_campaign`,
+  `brand_story` and `custom`. `skincare_editorial` is a teaser block (image, text, button);
   the filterable skincare grid is its own storefront page, `/skincare`. The editor's first
   draft (`defaultHomepage()`) matches the storefront's `DEFAULT_HOMEPAGE`, shown until a homepage is published.
 * `navigation`: `{ items: NavItem[] (≤60) }`, each `{ id, label, href, parentId|null, order, active, megaMenu }`.

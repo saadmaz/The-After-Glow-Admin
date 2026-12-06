@@ -13,6 +13,8 @@ export type Category = {
   banner: ImageRef | null;
   displayOrder: number;
   productType: string | null;
+  /** Older documents have none: treat as "white". */
+  cardText?: "white" | "dark";
   status: "active" | "archived";
 };
 
