@@ -68,7 +68,7 @@ Legend: **R** = who may read via rules. All writes come from Cloud Functions; cl
 
 ### `categories/{slug}` (R: public if `status=="active"`)
 
-`{ name, slug, parentId|null, description, image|null, banner|null, displayOrder, productType|null, status: "active"|"archived", createdAt, updatedAt }`
+`{ name, slug, parentId|null, description, image|null, banner|null, displayOrder, productType|null, cardText: "white"|"dark" (homepage card text over its image; absent means "white"), status: "active"|"archived", createdAt, updatedAt }`
 
 ### `collections/{slug}` (R: public if `status=="published"`)
 

@@ -179,7 +179,7 @@ const saveCategory = action("catalog.write", categoryInput, async (input, ctx) =
   const doc: Doc = {
     name: input.name, slug: input.id, parentId: input.parentId, description: input.description,
     image: input.image, banner: input.banner, displayOrder: input.displayOrder, productType: input.productType,
-    status: input.status, updatedAt: FieldValue.serverTimestamp(), updatedBy: ctx.uid,
+    cardText: input.cardText, status: input.status, updatedAt: FieldValue.serverTimestamp(), updatedBy: ctx.uid,
   };
   doc["mediaPaths"] = [...collectMediaPaths({ image: input.image, banner: input.banner })];
   if (input.isNew) doc["createdAt"] = FieldValue.serverTimestamp();

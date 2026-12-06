@@ -157,6 +157,12 @@ export type ProductInput = z.infer<typeof productInput>;
 
 export const productStatusInput = z.object({ ids: z.array(slug).min(1).max(100), status: z.enum(PRODUCT_STATUSES) });
 
+/**
+ * The colour of the words on a category's homepage card when it shows the category's own image: white (over a soft
+ * dark wash) for darker photos, dark ink (over a soft white wash) for pale ones.
+ */
+export const CARD_TEXT_TONES = ["white", "dark"] as const;
+
 export const categoryInput = z.object({
   id: slug,
   isNew: z.boolean(),
@@ -167,6 +173,7 @@ export const categoryInput = z.object({
   banner: imageRef.nullable(),
   displayOrder: z.number().int().min(0).max(10_000),
   productType: z.enum(PRODUCT_TYPES).nullable(),
+  cardText: z.enum(CARD_TEXT_TONES).default("white"),
   status: z.enum(["active", "archived"]),
 });
 export type CategoryInput = z.infer<typeof categoryInput>;

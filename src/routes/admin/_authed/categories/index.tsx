@@ -28,7 +28,7 @@ export const Route = createFileRoute("/admin/_authed/categories/")({
 const TYPE_OPTIONS = [{ value: "none", label: "Mixed / not set" }, ...PRODUCT_TYPES.map((t) => ({ value: t, label: t[0]!.toUpperCase() + t.slice(1) }))];
 
 function emptyCategory(): CategoryInput {
-  return { id: "", isNew: true, name: "", parentId: null, description: "", image: null, banner: null, displayOrder: 0, productType: null, status: "active" };
+  return { id: "", isNew: true, name: "", parentId: null, description: "", image: null, banner: null, displayOrder: 0, productType: null, cardText: "white", status: "active" };
 }
 
 function CategoriesPage() {
@@ -49,7 +49,7 @@ function CategoriesPage() {
   // Orphans (parent deleted) still need to be visible.
   for (const c of all) if (!ordered.some((o) => o.c.id === c.id)) ordered.push({ c, depth: 0 });
 
-  const toInput = (c: WithId<Category>): CategoryInput => ({ id: c.id, isNew: false, name: c.name, parentId: c.parentId, description: c.description ?? "", image: c.image ?? null, banner: c.banner ?? null, displayOrder: c.displayOrder ?? 0, productType: (c.productType as CategoryInput["productType"]) ?? null, status: c.status });
+  const toInput = (c: WithId<Category>): CategoryInput => ({ id: c.id, isNew: false, name: c.name, parentId: c.parentId, description: c.description ?? "", image: c.image ?? null, banner: c.banner ?? null, displayOrder: c.displayOrder ?? 0, productType: (c.productType as CategoryInput["productType"]) ?? null, cardText: c.cardText ?? "white", status: c.status });
 
   return (
     <div>
@@ -158,10 +158,17 @@ function CategoryDialog({ initial, all, onClose }: { initial: CategoryInput; all
               folder="categories"
               entityId={c.id || "new"}
               aspect="aspect-[6/7]"
-              hint="Portrait 6:7. Fills the homepage card with the name in white at the top, so keep the top calm and the subject centred."
+              hint="Portrait 6:7. Fills the homepage card with the name at the top, so keep the top calm and the subject centred."
             />
             <ImageField label="Category banner" value={c.banner} onChange={(v) => set("banner", v)} folder="categories" entityId={c.id || "new"} />
           </FormGrid>
+          <SelectField
+            label="Card text"
+            value={c.cardText}
+            onChange={(v) => set("cardText", v as CategoryInput["cardText"])}
+            options={[{ value: "white", label: "White (for darker photos)" }, { value: "dark", label: "Dark (for pale photos)" }]}
+            hint="The colour of the name and lines on the homepage card over this category's image. Pick dark for light or white-background photos so the text stays readable. Without an image, the card uses the shop's own art with dark text."
+          />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
