@@ -33,7 +33,7 @@ const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
   categories:
     "Shows active top-level categories in their display order, with each category's name and description. Each shows as a tall card on its category image, four across on desktop.",
   bestsellers:
-    "Big product cards in a slider, with category filter chips and a 'Shop all' link to the full list. Leave Products empty to show products marked Bestseller, by best-seller rank (up to 12); products picked here show in the order picked instead. Five cards show at a time on desktop, so add at least six to give shoppers something to swipe to.",
+    "Big product cards in a slider, with category filter chips and a 'Shop all' link to the full list. Leave Products empty to show products marked Bestseller, by best-seller rank (up to 12); products picked here show in the order picked instead. Three cards show beside the image tile on desktop, so add at least four to give shoppers something to swipe to. The Image is the tile before the cards (with 'loved on repeat' over it); leave it empty to keep the built-in photo.",
   skincare_editorial:
     "A teaser block (image, text, button). The filterable skincare grid has its own page, so point the button at /skincare.",
   reviews: "Shows approved customer reviews only.",
@@ -43,8 +43,13 @@ const SECTION_HELP: Partial<Record<HomeSection["type"], string>> = {
     "Shows products from the chosen collection. The automatic ones are filled from product flags. Shown as big product cards in a slider, like best sellers (up to 12). The automatic ones get a 'Shop all' link to the full list in the shop.",
 };
 
-/** The storefront only renders a section image for these types. */
-const IMAGE_TYPES: HomeSection["type"][] = ["skincare_editorial", "fragrance_campaign", "brand_story", "custom"];
+/** The storefront only renders a section image for these types (for best sellers, the tile before the cards). */
+const IMAGE_TYPES: HomeSection["type"][] = ["bestsellers", "skincare_editorial", "fragrance_campaign", "brand_story", "custom"];
+/** Field hints for section images whose use differs from the editorial block's. */
+const IMAGE_HINT: Partial<Record<HomeSection["type"], string>> = {
+  bestsellers:
+    "The tile before the cards, with 'loved on repeat' in white over a dark fade at the bottom. Portrait, at least 800 × 1000 px, subject in the upper half. Empty keeps the built-in photo.",
+};
 /** Title for a newly added section, where it differs from the type's label. */
 const NEW_SECTION_TITLE: Partial<Record<HomeSection["type"], string>> = { custom: "", skincare_editorial: "Skincare", bestsellers: "Best sellers" };
 
@@ -189,7 +194,7 @@ function SectionCard({ s, i, count, onChange, onMove, onRemove }: { s: HomeSecti
           )}
           {showProducts && <ProductPicker label="Products" value={s.productIds} onChange={(ids) => onChange({ productIds: ids })} max={12} hint="Only published products appear on the storefront." />}
           <div className="grid gap-4 lg:grid-cols-2">
-            {showImage && <ImageField label="Image" value={s.image} onChange={(v) => onChange({ image: v })} folder="homepage" entityId={s.id} />}
+            {showImage && <ImageField label={s.type === "bestsellers" ? "Tile image" : "Image"} value={s.image} onChange={(v) => onChange({ image: v })} folder="homepage" entityId={s.id} aspect={s.type === "bestsellers" ? "aspect-[3/4]" : undefined} hint={IMAGE_HINT[s.type]} />}
             <CtaField label="Button" value={s.cta} onChange={(v) => onChange({ cta: v })} />
           </div>
         </div>

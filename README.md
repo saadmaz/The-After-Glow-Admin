@@ -277,6 +277,7 @@ homepage editor's preview approximates the card.
 | Product `images[1]` | Fades in to fill the whole card on hover (homepage cards) | A lifestyle or close-up shot |
 | Product `shortDescription` | Only the first line shows on homepage cards | Put the key point in the first ~50 characters |
 | Product category name | The big word on product cards (homepage grids leave it out) | Set on the category; see below |
+| Best sellers section `image` | The tile before the best-seller cards, under a dark fade with "loved on repeat" in white; empty keeps the built-in photo | Portrait, at least 800 × 1000 px, subject in the upper half |
 | Category `name` | Set large in white at the top of the category card | One or two short words |
 | Category `image` (else `banner`) | Fills the whole 6:7 card under a soft dark wash | Portrait 6:7, calm at the top, subject centred |
 | Category `description` | The first two lines show at the bottom, with up to two subcategory names | Lead with the most useful line |
@@ -284,7 +285,7 @@ homepage editor's preview approximates the card.
 Layout notes for the homepage editor:
 
 * **Shop by category:** four cards across on desktop.
-* **Best sellers:** five cards show at a time on desktop, so add at least six to give shoppers something to swipe to.
+* **Best sellers:** three cards show beside the image tile on desktop, so add at least four to give shoppers something to swipe to. The section's Tile image replaces the tile's built-in photo.
 * **Collection sections:** a grid of product cards, up to six across on wide screens.
 
 ## Known limits
